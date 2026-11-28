@@ -61,7 +61,8 @@ world settings and `/reload` to apply datapack changes.
 Operators can set the world's defaults with `/stepforward preset classic`,
 `/stepforward preset vanilla-plus`, or `/stepforward preset technology`.
 Explicit world settings keep precedence when switching presets.
-[Modpack support guide](docs/modpack-support.md)
+Optional Just Enough Items support shows the world's Assembly Station recipes
+and Workbench installation costs and effects. [Modpack support guide](docs/modpack-support.md)
 
 ## Install
 
@@ -107,6 +108,8 @@ Use `-PtestEffects` to verify cue counts for successful and rejected actions,
 volume and mute settings, and reduced effects.
 Use `-PtestModpack` to test recipe overrides, ingredient tags, module values,
 live reloads, and server-enforced technology settings.
+Add `-PwithJei` to that run to check the JEI categories, including updated
+ingredients, installation costs and effects, and disabled upgrades.
 Use `-PtestPresets` to test preset switching, permissions, and preservation of
 explicit overrides. Use `-PtestTechnologySpawn` to run the first-spawn route
 in a separate fresh world with the Technology preset.

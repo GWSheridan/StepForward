@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
+import io.github.gwsheridan.stepforward.minecraft.client.jei.JeiPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
@@ -59,6 +60,14 @@ public final class ModpackPlaytest {
     private ItemStack installed;
 
     public ModpackPlaytest(Minecraft game, LocalPlayer player) {
+        if (!Boolean.getBoolean("stepforward.jeiTest")) {
+            try {
+                Class.forName("mezz.jei.api.IModPlugin", false, getClass().getClassLoader());
+                throw new IllegalStateException("JEI was present in the no-JEI test profile");
+            } catch (ClassNotFoundException expected) {
+                System.out.println("STEP_FORWARD_TEST PASS jei_absent");
+            }
+        }
         server = game.getSingleplayerServer();
         floor = player.level().getMinBuildHeight() + 4;
         if (server != null) {
@@ -97,6 +106,12 @@ public final class ModpackPlaytest {
         if (clientRecipe == null || clientRecipe.installationKe() != expectedCost || clientRecipe.strength() != expectedStrength) {
             return;
         }
+        if (stage == 1 && ticks < 10) {
+            return;
+        }
+        if (Boolean.getBoolean("stepforward.jeiTest") && !JeiPlaytest.check(game, expectedCost, expectedStrength)) {
+            return;
+        }
         var playerId = player.getUUID();
         if (stage == 0) {
             reload = server.submit(() -> {
@@ -111,7 +126,7 @@ public final class ModpackPlaytest {
             }).thenCompose(Function.identity());
             stage = 1;
             ticks = 0;
-        } else if (ticks >= 10) {
+        } else {
             server.submit(() -> checkReloadAndToggles(server.getPlayerList().getPlayer(playerId))).join();
             finish(game, "integrated recipes=vanilla/tag/assembly reload=7/50->9/30 calibration=20/50 "
                 + "legacy=true station_toggles=5 held_core=true equipment_reversible=true");
@@ -125,6 +140,9 @@ public final class ModpackPlaytest {
         }
         require(Math.abs(player.maxUpStep() - 1.25F) < 0.001F, "master toggle preserved Step Assist");
         if (stage == 0 && ticks >= 4) {
+            if (Boolean.getBoolean("stepforward.jeiTest") && !JeiPlaytest.check(game, 7, 50)) {
+                return;
+            }
             require(player.level().getBlockState(DEDICATED_BENCH).is(BuiltInRegistries.BLOCK.get(StepEquipment.WORKBENCH)),
                 "dedicated Workbench fixture placed");
             game.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit(DEDICATED_BENCH));

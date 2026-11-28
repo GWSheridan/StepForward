@@ -84,6 +84,7 @@
   "upgrade.stepforward.energy_efficiency": "Energy Efficiency",
   "upgrade.stepforward.energy_efficiency.effect": "Reduces movement ability KE costs.",
   "upgrade.stepforward.energy_efficiency.strength": "%s%% lower movement ability KE cost",
+  "jei.stepforward.workbench.installation_cost": "%s KE to install (if KE is on)",
   "workbench.stepforward.disabled": "The Kinetic Workbench is disabled in this world.",
   "stepforward.technology.station_disabled": "%s is disabled in this world.",
   "stepforward.technology.core_disabled": "Held Kinetic Cores are disabled in this world.",

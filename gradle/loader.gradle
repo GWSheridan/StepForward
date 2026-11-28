@@ -3,6 +3,16 @@ sourceSets.main {
     resources.srcDir rootProject.file('common/src/main/resources')
 }
 
+repositories {
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+}
+
 tasks.named('processResources', ProcessResources) {
     def metadata = [version: project.version, minecraft: minecraft_version, neo: neo_version,
                     forge: forge_version, fabricLoader: fabric_loader_version, fabricApi: fabric_api_version]

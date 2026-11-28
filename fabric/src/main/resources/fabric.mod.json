@@ -13,7 +13,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabric"],
-    "client": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabricClient"]
+    "client": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabricClient"],
+    "jei_mod_plugin": ["io.github.gwsheridan.stepforward.minecraft.client.jei.StepForwardJeiPlugin"]
   },
   "mixins": ["stepforward.mixins.json"],
   "depends": {

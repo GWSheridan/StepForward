@@ -9,6 +9,15 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (providers.gradleProperty('withJei').isPresent()) {
+        modImplementation("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}") { transitive = false }
+        // Loom strips nested mods from remapped development dependencies.
+        modLocalRuntime("net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${jei_mezz_config_version}") {
+            transitive = false
+        }
+    } else {
+        modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    }
 }
 
 loom {

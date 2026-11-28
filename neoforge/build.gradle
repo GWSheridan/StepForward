@@ -5,6 +5,13 @@ plugins {
 
 apply from: rootProject.file('gradle/loader.gradle')
 
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    if (providers.gradleProperty('withJei').isPresent()) {
+        runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+    }
+}
+
 neoForge {
     version = neo_version
     runs {

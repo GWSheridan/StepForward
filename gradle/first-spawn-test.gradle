@@ -12,6 +12,11 @@ gradle.projectsEvaluated {
                         .replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FirstSpawnClient", "client.KineticEffectProbe", "client.KineticParticleProbe"')
                 }
             }
+            if (rootProject.hasProperty('testModpack') && rootProject.hasProperty('withJei') && loader.name == 'fabric') {
+                filesMatching('fabric.mod.json') {
+                    filter { line -> line.replace('StepForwardJeiPlugin"]', 'StepForwardJeiPlugin", "io.github.gwsheridan.stepforward.minecraft.client.jei.JeiPlaytest"]') }
+                }
+            }
             inputs.dir(target)
         }
         loader.tasks.named('runClient') {
@@ -52,6 +57,7 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testModpack')) {
                 jvmArgs '-Dstepforward.modpackTest=true'
                 jvmArgs "-Dstepforward.modpackFixture=${rootProject.file('common/src/playtest/resources/modpack')}"
+                jvmArgs "-Dstepforward.jeiTest=${rootProject.hasProperty('withJei')}"
             }
             if (rootProject.hasProperty('testPresets')) {
                 jvmArgs '-Dstepforward.presetTest=true'

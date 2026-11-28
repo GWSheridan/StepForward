@@ -3,7 +3,7 @@
   "category": "equipment",
   "ingredients": [
     {
-      "item": "minecraft:quartz"
+      "tag": "stepforward:assembly_test_materials"
     }
   ],
   "result": {

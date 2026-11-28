@@ -36,6 +36,12 @@ Override `data/stepforward/recipe/workbench/step_height.json` to change the cost
 
 Installation cost is a whole number from 0 to 10,000 KE and is charged when the world's KE system is enabled. Set `enabled` to `false` to block new installations while allowing existing modules to be removed. A missing recipe also blocks new installations. Installed modules keep their saved strength and calibration when the datapack changes. The Calibration Station offers five equal steps from zero to each pair's installed maximum.
 
+## Just Enough Items
+
+Install JEI for Minecraft 1.21.1 on the client to browse Ascendant Assembly Station recipes and Kinetic Workbench upgrades. Hover over either station item and press the JEI Show Uses key (default `U`) to open its category. [JEI releases](https://github.com/mezz/JustEnoughItems/releases)
+
+The categories use the current world's recipes, including ingredient tags, installation costs, and effects. Datapack changes appear after `/reload`. JEI omits disabled or missing upgrade installations. A module's crafting recipe can still appear under its own category. Server settings control access to the stations and whether the world charges KE for installation.
+
 ## Server feature settings
 
 ### World presets
