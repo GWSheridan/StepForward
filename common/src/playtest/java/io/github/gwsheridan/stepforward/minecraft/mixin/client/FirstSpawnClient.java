@@ -7,6 +7,7 @@ import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import java.util.Arrays;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -207,7 +208,15 @@ abstract class FirstSpawnClient {
                     }
                     serverPlayer.setItemSlot(EquipmentSlot.FEET, new ItemStack(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS)));
                 }).join();
+                if (Boolean.getBoolean("stepforward.captureProof")) {
+                    game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                }
+            } else if (stepforward$stopTicks == 39) {
+                stepforward$capture(game, "03-worn-kinetic-boots.png");
             } else if (stepforward$stopTicks == 40) {
+                if (Boolean.getBoolean("stepforward.captureProof")) {
+                    game.options.setCameraType(CameraType.FIRST_PERSON);
+                }
                 server.submit(() -> {
                     var serverPlayer = server.getPlayerList().getPlayer(playerId);
                     stepforward$expectHeight(serverPlayer, 1.5F);
