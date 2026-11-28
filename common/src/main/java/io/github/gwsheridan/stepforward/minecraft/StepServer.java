@@ -24,6 +24,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -35,7 +36,7 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class StepServer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT);
+    private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT, Map.of());
     private static final Map<MinecraftServer, ConfiguredWorld> POLICIES = new IdentityHashMap<>();
 
     private StepServer() {}
@@ -83,7 +84,8 @@ public final class StepServer {
             technology = TechnologySettings.DISABLED;
             LOGGER.error("Kinetic technology settings could not load. Technology stays disabled until settings are reloaded.", exception);
         }
-        POLICIES.put(server, new ConfiguredWorld(preset, new WorldMovementSettings(stepping, momentum, abilities, energy, technology)));
+        POLICIES.put(server, new ConfiguredWorld(preset, new WorldMovementSettings(stepping, momentum, abilities, energy, technology),
+            MomentumSurfaces.snapshot()));
     }
 
     public static void stop(MinecraftServer server) {
@@ -99,7 +101,8 @@ public final class StepServer {
         send.accept(player, new StepNetwork.Policy(
             new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
                 TechnologySettings.DISABLED),
-            settings.abilities().mask(AbilityMovement.isSharedWorld(player))));
+            settings.abilities().mask(AbilityMovement.isSharedWorld(player)),
+            settings.momentum().enabled() ? surfaces(player.server) : Map.of()));
         ((StepPlayer) player).stepforward$hud().publish(player, true);
     }
 
@@ -234,12 +237,16 @@ public final class StepServer {
 
     private static void apply(MinecraftServer server, WorldPreset preset, WorldMovementSettings settings,
                               BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
-        POLICIES.put(server, new ConfiguredWorld(preset, settings));
+        POLICIES.put(server, new ConfiguredWorld(preset, settings, surfaces(server)));
         server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
     }
 
     public static WorldMovementSettings configuredSettings(MinecraftServer server) {
         return POLICIES.getOrDefault(server, DEFAULT).settings();
+    }
+
+    static Map<ResourceLocation, Float> surfaces(MinecraftServer server) {
+        return POLICIES.getOrDefault(server, DEFAULT).surfaces();
     }
 
     public static boolean technologyEnabled(Player player, TechnologySettings.Feature feature) {
@@ -254,5 +261,5 @@ public final class StepServer {
         return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
     }
 
-    private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings) {}
+    private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings, Map<ResourceLocation, Float> surfaces) {}
 }

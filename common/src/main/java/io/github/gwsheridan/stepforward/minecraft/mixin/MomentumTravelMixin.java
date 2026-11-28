@@ -1,16 +1,12 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
+import io.github.gwsheridan.stepforward.minecraft.MomentumSurfaces;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
-import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MomentumState;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,15 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(LivingEntity.class)
 abstract class MomentumTravelMixin {
-    @Unique
-    private static final TagKey<Block> stepforward$LOW_TRACTION =
-        TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "low_traction"));
-    @Unique
-    private static final TagKey<Block> stepforward$SOFT_SURFACES =
-        TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "soft_surfaces"));
-    @Unique
-    private static final TagKey<Block> stepforward$HIGH_TRACTION =
-        TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "high_traction"));
     @Unique
     private MomentumState stepforward$momentum;
 
@@ -67,12 +54,6 @@ abstract class MomentumTravelMixin {
             return profile.airControl();
         }
         var surface = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement());
-        if (surface.is(stepforward$LOW_TRACTION)) {
-            return 0.45;
-        }
-        if (surface.is(stepforward$SOFT_SURFACES)) {
-            return 0.7;
-        }
-        return surface.is(stepforward$HIGH_TRACTION) ? 1.35 : 1.0;
+        return MomentumSurfaces.groundGrip(player, surface);
     }
 }

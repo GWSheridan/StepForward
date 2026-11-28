@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "stepforward_api_test",
+  "version": "1.0.0",
+  "name": "Step Forward Developer API Test Add-on",
+  "license": "MIT",
+  "entrypoints": {
+    "main": ["io.github.gwsheridan.stepforwardapitest.FabricTestAddon"]
+  },
+  "depends": {
+    "stepforward": ">=0.4.3-dev",
+    "fabric-api": "*"
+  }
+}

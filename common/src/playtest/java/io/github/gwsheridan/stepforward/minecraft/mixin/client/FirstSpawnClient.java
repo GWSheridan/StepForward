@@ -8,6 +8,7 @@ import io.github.gwsheridan.stepforward.minecraft.CalibrationPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.ChargerMultiplayerPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.ChargerPlaytest;
+import io.github.gwsheridan.stepforward.minecraft.DeveloperApiPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.WorkbenchPlaytest;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
@@ -89,6 +90,7 @@ abstract class FirstSpawnClient {
     @Unique private boolean stepforward$effectsReady;
     @Unique private ModpackPlaytest stepforward$modpack;
     @Unique private PresetPlaytest stepforward$presets;
+    @Unique private DeveloperApiPlaytest stepforward$developerApi;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -129,6 +131,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$developerApi != null && player != null) {
+            stepforward$developerApi.tick(game, player);
+            return;
+        }
         if (stepforward$presets != null && player != null) {
             stepforward$presets.tick(game, player);
             return;
@@ -205,9 +211,12 @@ abstract class FirstSpawnClient {
             if (server != null) {
                 var playerId = player.getUUID();
                 server.submit(() -> {
-                    StepPlayer serverPlayer = (StepPlayer) server.getPlayerList().getPlayer(playerId);
-                    if (serverPlayer.stepforward$energy().units() != 0) {
+                    ServerPlayer serverPlayer = server.getPlayerList().getPlayer(playerId);
+                    if (((StepPlayer) serverPlayer).stepforward$energy().units() != 0) {
                         throw new IllegalStateException("A fresh Survival player should start with zero KE");
+                    }
+                    if (Boolean.getBoolean("stepforward.developerApiTest")) {
+                        DeveloperApiPlaytest.freshSpawn(serverPlayer);
                     }
                 }).join();
                 System.out.println("STEP_FORWARD_TEST first_spawn_energy=0");
@@ -356,6 +365,8 @@ abstract class FirstSpawnClient {
                     stepforward$modpack = new ModpackPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.presetTest")) {
                     stepforward$presets = new PresetPlaytest();
+                } else if (Boolean.getBoolean("stepforward.developerApiTest")) {
+                    stepforward$developerApi = new DeveloperApiPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

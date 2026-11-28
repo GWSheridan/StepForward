@@ -135,6 +135,10 @@ public final class KineticEnergy {
         return StepServer.configuredSettings(player.server).energy();
     }
 
+    public static int visibleUnits(ServerPlayer player, EnergyProfile profile) {
+        return profile.enabled() ? Math.min(((StepPlayer) player).stepforward$energy().units(), profile.capacityUnits()) : 0;
+    }
+
     private static boolean hasGenerationEquipment(ServerPlayer player) {
         if (!StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
             return false;

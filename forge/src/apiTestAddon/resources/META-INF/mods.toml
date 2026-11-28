@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="MIT"
+
+[[mods]]
+modId="stepforward_api_test"
+version="1.0.0"
+displayName="Step Forward Developer API Test Add-on"
+
+[[dependencies.stepforward_api_test]]
+modId="stepforward"
+mandatory=true
+versionRange="[0.4.3-dev,)"
+ordering="AFTER"
+side="BOTH"

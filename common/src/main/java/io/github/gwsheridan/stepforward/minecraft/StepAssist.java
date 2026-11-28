@@ -4,6 +4,7 @@ import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -15,12 +16,14 @@ public final class StepAssist {
     private StepAssist() {}
 
     public static void accept(StepNetwork.Policy payload) {
+        MomentumSurfaces.accept(payload.surfaces());
         clientSettings = payload.value();
         clientAbilities = payload.abilityMask();
     }
 
     public static void disconnect() {
         clientSettings = WorldMovementSettings.DISABLED;
+        MomentumSurfaces.accept(Map.of());
         clientAbilities = 0;
         clientHud = null;
     }

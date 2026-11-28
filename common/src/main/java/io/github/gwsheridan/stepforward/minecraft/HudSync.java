@@ -25,7 +25,7 @@ public final class HudSync {
         var settings = StepServer.configuredSettings(player.server);
         var state = (StepPlayer) player;
         int capacity = settings.energy().enabled() ? settings.energy().capacityUnits() : 0;
-        int energy = capacity > 0 ? Math.min(state.stepforward$energy().units(), capacity) : 0;
+        int energy = KineticEnergy.visibleUnits(player, settings.energy());
         int mask = settings.abilities().mask(AbilityMovement.isSharedWorld(player));
         List<Integer> cooldowns = READY;
         if (mask != 0) {

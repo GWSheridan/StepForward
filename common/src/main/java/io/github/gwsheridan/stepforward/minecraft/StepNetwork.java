@@ -11,9 +11,12 @@ import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 5;
+    public static final int PROTOCOL = 6;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
@@ -82,11 +85,19 @@ public final class StepNetwork {
         }
     }
 
-    public record Policy(WorldMovementSettings value, int abilityMask) implements CustomPacketPayload {
+    public record Policy(WorldMovementSettings value, int abilityMask, Map<ResourceLocation, Float> surfaces)
+        implements CustomPacketPayload {
         public static final Type<Policy> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v2"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v3"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Policy> CODEC = StreamCodec.ofMember(
             Policy::write, Policy::read);
+        private static final StreamCodec<FriendlyByteBuf, Map<ResourceLocation, Float>> SURFACES = ByteBufCodecs.map(
+            HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.FLOAT, MomentumSurfaces.MAX_REGISTRATIONS);
+
+        public Policy {
+            surfaces = Map.copyOf(surfaces);
+            surfaces.values().forEach(MomentumSurfaces::validateTraction);
+        }
 
         @Override
         public Type<Policy> type() {
@@ -116,6 +127,7 @@ public final class StepNetwork {
             buffer.writeFloat(momentum.climbControl());
             buffer.writeFloat(momentum.landingRetention());
             buffer.writeVarInt(abilityMask);
+            SURFACES.encode(buffer, surfaces);
         }
 
         private static Policy read(FriendlyByteBuf buffer) {
@@ -129,7 +141,7 @@ public final class StepNetwork {
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
             return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
                 TechnologySettings.DISABLED),
-                buffer.readVarInt());
+                buffer.readVarInt(), SURFACES.decode(buffer));
         }
     }
 

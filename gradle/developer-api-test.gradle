@@ -1,0 +1,29 @@
+def addon = sourceSets.create('apiTestAddon') {
+    java.srcDir rootProject.file('common/src/apiTestAddon/java')
+    compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+}
+
+def archive = tasks.register('developerApiTestAddonJar', Jar) {
+    from addon.output
+    archiveFileName = 'stepforward-developer-api-test-addon.jar'
+    destinationDirectory = layout.buildDirectory.dir('developer-api-test')
+}
+
+if (project.name == 'fabric') {
+    tasks.named('runClient') {
+        classpath(archive)
+    }
+} else {
+    def modsDir = file(project.name == 'neoforge' ? 'run/mods' : 'runs/client/mods')
+    def staged = tasks.register('stageDeveloperApiTestAddon', Copy) {
+        from archive
+        into modsDir
+    }
+    def cleanup = tasks.register('removeDeveloperApiTestAddon', Delete) {
+        delete new File(modsDir, 'stepforward-developer-api-test-addon.jar')
+    }
+    tasks.named('runClient') {
+        dependsOn staged
+        finalizedBy cleanup
+    }
+}

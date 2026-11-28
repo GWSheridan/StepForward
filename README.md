@@ -64,6 +64,8 @@ Explicit world settings keep precedence when switching presets.
 Optional Just Enough Items support shows the world's Assembly Station recipes
 and Workbench installation costs and effects. [Modpack support guide](docs/modpack-support.md)
 
+Add-ons can read player state and register custom Momentum surfaces. [Developer API guide](docs/developer-api.md)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -113,5 +115,7 @@ ingredients, installation costs and effects, and disabled upgrades.
 Use `-PtestPresets` to test preset switching, permissions, and preservation of
 explicit overrides. Use `-PtestTechnologySpawn` to run the first-spawn route
 in a separate fresh world with the Technology preset.
+Use `-PtestDeveloperApi` to load the API test add-on and check player readings,
+server settings, and custom surface traction after the first-spawn route.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

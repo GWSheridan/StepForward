@@ -4,6 +4,9 @@ gradle.projectsEvaluated {
     }
     def target = rootProject.file('common/src/playtest/java')
     rootProject.subprojects.findAll { it.name in ['fabric', 'forge', 'neoforge'] }.each { loader ->
+        if (rootProject.hasProperty('testDeveloperApi')) {
+            loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
+        }
         loader.sourceSets.main.java.srcDir(target)
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -61,6 +64,9 @@ gradle.projectsEvaluated {
             }
             if (rootProject.hasProperty('testPresets')) {
                 jvmArgs '-Dstepforward.presetTest=true'
+            }
+            if (rootProject.hasProperty('testDeveloperApi')) {
+                jvmArgs '-Dstepforward.developerApiTest=true'
             }
             if (rootProject.hasProperty('testTechnologySpawn')) {
                 jvmArgs '-Dstepforward.technologySpawnTest=true'
