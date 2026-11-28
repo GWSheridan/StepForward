@@ -1,0 +1,31 @@
+plugins {
+    id 'base'
+}
+
+subprojects {
+    group = 'io.github.gwsheridan.stepforward'
+    version = rootProject.mod_version
+
+    plugins.withId('java') {
+        java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+        tasks.withType(JavaCompile).configureEach {
+            options.release = 21
+            options.encoding = 'UTF-8'
+        }
+        tasks.withType(JavaExec).configureEach {
+            javaLauncher = javaToolchains.launcherFor(java.toolchain)
+        }
+        tasks.withType(AbstractArchiveTask).configureEach {
+            preserveFileTimestamps = false
+            reproducibleFileOrder = true
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn ':common:check', ':neoforge:check', ':forge:check', ':fabric:check'
+}
+
+tasks.named('assemble') {
+    dependsOn ':neoforge:assemble', ':forge:assemble', ':fabric:assemble'
+}

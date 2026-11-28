@@ -1,0 +1,37 @@
+# Step Forward
+
+Step Forward is a movement mod for Minecraft Java Edition 1.21.1. Its default
+Adaptive mode lets a new Survival player walk and sprint up full blocks from
+first spawn. Step Assist works with an empty inventory and requires no
+equipment, Kinetic Energy, progression, or activation key.
+
+Step height follows Minecraft’s collision shapes. First-person camera smoothing
+can be disabled in the client settings. Each world controls its own movement
+policy, including the height limit, sprint and sneak behaviour, and whether
+players can choose their own movement mode. Use `/stepforward status` to see your
+current mode and effective height.
+
+## Install
+
+Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
+Put the JAR for your loader in the `mods` directory. Fabric also requires
+Fabric API for Minecraft 1.21.1. For multiplayer, install the matching mod on
+the server and each client.
+
+[GitHub Releases](https://github.com/GWSheridan/StepForward/releases) ·
+[Wiki](https://github.com/GWSheridan/StepForward/wiki)
+
+## Build from source
+
+Install JDK 21 and JDK 25. Start the Gradle wrapper with JDK 25 for the pinned
+Fabric Loom version. Gradle uses the JDK 21 toolchain for compilation, tests,
+and Minecraft development runs.
+
+```sh
+./gradlew build
+```
+
+On Windows, use `gradlew.bat build`. Loader JARs are written to
+`neoforge/build/libs`, `forge/build/libs`, and `fabric/build/libs`.
+
+Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

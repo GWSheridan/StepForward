@@ -1,0 +1,56 @@
+package io.github.gwsheridan.stepforward.config;
+
+import io.github.gwsheridan.stepforward.movement.MovementMode;
+import io.github.gwsheridan.stepforward.movement.StepPolicy;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class StepConfigTest {
+    @TempDir
+    Path directory;
+
+    @Test
+    void missingFilesGetDefaultsAndCanBeReadAgain() throws IOException {
+        Path server = directory.resolve("serverconfig").resolve("stepforward.properties");
+        Path client = directory.resolve("config").resolve("stepforward-client.properties");
+        assertEquals(StepPolicy.DEFAULT, StepConfig.server(server));
+        assertEquals(StepConfig.Visual.DEFAULT, StepConfig.client(client));
+        assertTrue(Files.isRegularFile(server));
+        assertTrue(Files.isRegularFile(client));
+        assertEquals(StepPolicy.DEFAULT, StepConfig.server(server));
+    }
+
+    @Test
+    void preferencesApplyWithoutRewritingExistingFiles() throws IOException {
+        Path server = directory.resolve("stepforward.properties");
+        String settings = "mode=enhanced\nheight=2.5\nmax-height=2.0\nallow-player-modes=false\n";
+        Files.writeString(server, settings);
+        StepPolicy policy = StepConfig.server(server);
+        assertEquals(MovementMode.ENHANCED, policy.mode());
+        assertEquals(2.0F, policy.targetHeight());
+        assertFalse(policy.allowPlayerModes());
+        assertEquals(settings, Files.readString(server));
+    }
+
+    @Test
+    void reducedMotionDisablesCameraSmoothing() throws IOException {
+        Path client = directory.resolve("stepforward-client.properties");
+        Files.writeString(client, "smooth-camera=true\nreduced-motion=true\n");
+        assertFalse(StepConfig.client(client).cameraEnabled());
+    }
+
+    @Test
+    void invalidPolicyIsRejected() throws IOException {
+        Path server = directory.resolve("stepforward.properties");
+        Files.writeString(server, "sprinting=maybe\n");
+        assertThrows(IllegalArgumentException.class, () -> StepConfig.server(server));
+    }
+}

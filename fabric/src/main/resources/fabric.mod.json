@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "stepforward",
+  "version": "${version}",
+  "name": "Step Forward",
+  "description": "Beyond the Limits of Vanilla Movement",
+  "authors": ["GWSHERIDAN"],
+  "contact": {
+    "sources": "https://github.com/GWSheridan/StepForward",
+    "issues": "https://github.com/GWSheridan/StepForward/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabric"],
+    "client": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabricClient"]
+  },
+  "mixins": ["stepforward.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabricLoader}",
+    "fabric-api": ">=${fabricApi}",
+    "minecraft": "=${minecraft}",
+    "java": ">=21"
+  }
+}

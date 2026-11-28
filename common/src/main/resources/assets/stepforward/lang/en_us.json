@@ -1,0 +1,14 @@
+{
+  "stepforward.command.status": "Step Forward uses %s mode. Current step height is %s blocks.",
+  "stepforward.command.mode_locked": "Movement mode is managed by the server.",
+  "stepforward.command.unknown_mode": "Unknown movement mode: %s",
+  "stepforward.command.reload_failed": "Step Forward could not reload its settings: %s",
+  "stepforward.command.reloaded": "Step Forward settings reloaded.",
+  "stepforward.command.step_height": "External step height is %s blocks. Collision step height is %s blocks.",
+  "stepforward.command.attribute": "%s has a base value of %s and a combined value of %s.",
+  "stepforward.command.modifier": "  %s (%s, %s)",
+  "stepforward.command.compatibility": "Installed Apotheosis modules include %s.",
+  "stepforward.command.compatibility_none": "There are no Apotheosis modules installed.",
+  "stepforward.command.attribute_mode": "Step height uses the %s policy.",
+  "stepforward.command.attribute_fallback": "The %s policy uses collision resolution directly because the current attribute modifiers cannot represent the target height."
+}

@@ -1,0 +1,138 @@
+package io.github.gwsheridan.stepforward.minecraft;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
+import io.github.gwsheridan.stepforward.config.StepConfig;
+import io.github.gwsheridan.stepforward.movement.MovementMode;
+import io.github.gwsheridan.stepforward.movement.StepPolicy;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
+import org.slf4j.Logger;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+public final class StepServer {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<MinecraftServer, StepPolicy> POLICIES = new IdentityHashMap<>();
+
+    private StepServer() {}
+
+    public static void start(MinecraftServer server) {
+        try {
+            POLICIES.put(server, load(server));
+        } catch (IOException | IllegalArgumentException exception) {
+            POLICIES.put(server, StepPolicy.DISABLED);
+            LOGGER.error("Unable to load {}. Step Assist stays disabled until the policy is reloaded.",
+                path(server), exception);
+        }
+    }
+
+    public static void stop(MinecraftServer server) {
+        POLICIES.remove(server);
+    }
+
+    public static StepPolicy policy(ServerPlayer player) {
+        return ((StepPlayer) player).stepforward$resolvePolicy(configuredPolicy(player.server));
+    }
+
+    public static void sync(ServerPlayer player, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
+        send.accept(player, new StepNetwork.Policy(policy(player)));
+    }
+
+    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher,
+                                        BiConsumer<ServerPlayer, StepNetwork.Policy> send,
+                                        Function<String, Optional<String>> modVersion) {
+        dispatcher.register(literal("stepforward")
+            .executes(context -> status(context.getSource()))
+            .then(literal("status").executes(context -> status(context.getSource())))
+            .then(literal("attributes").executes(context -> StepDiagnostics.attributes(context.getSource())))
+            .then(literal("compatibility").executes(context -> StepDiagnostics.compatibility(context.getSource(), modVersion)))
+            .then(literal("conflicts").executes(context -> StepDiagnostics.conflicts(context.getSource())))
+            .then(literal("debug").requires(source -> source.hasPermission(2)).executes(context -> {
+                var source = context.getSource();
+                StepDiagnostics.compatibility(source, modVersion);
+                StepDiagnostics.conflicts(source);
+                return StepDiagnostics.attributes(source);
+            }))
+            .then(literal("mode")
+                .then(argument("mode", StringArgumentType.word())
+                    .suggests((context, builder) -> {
+                        Arrays.stream(MovementMode.values()).map(MovementMode::id)
+                            .filter(id -> id.startsWith(builder.getRemainingLowerCase()))
+                            .forEach(builder::suggest);
+                        if ("server".startsWith(builder.getRemainingLowerCase())) {
+                            builder.suggest("server");
+                        }
+                        return builder.buildFuture();
+                    })
+                    .executes(context -> changeMode(context.getSource(),
+                        StringArgumentType.getString(context, "mode"), send))))
+            .then(literal("reload").requires(source -> source.hasPermission(2))
+                .executes(context -> reload(context.getSource(), send))));
+    }
+
+    private static int status(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        StepPolicy policy = policy(player);
+        source.sendSuccess(() -> Component.translatable("stepforward.command.status",
+            policy.mode().id(), player.maxUpStep()), false);
+        return 1;
+    }
+
+    private static int changeMode(CommandSourceStack source, String requested,
+                                  BiConsumer<ServerPlayer, StepNetwork.Policy> send)
+        throws CommandSyntaxException {
+        if (!configuredPolicy(source.getServer()).allowPlayerModes()) {
+            source.sendFailure(Component.translatable("stepforward.command.mode_locked"));
+            return 0;
+        }
+        MovementMode mode = MovementMode.byId(requested).orElse(null);
+        if (mode == null && !requested.equalsIgnoreCase("server")) {
+            source.sendFailure(Component.translatable("stepforward.command.unknown_mode", requested));
+            return 0;
+        }
+        ServerPlayer player = source.getPlayerOrException();
+        ((StepPlayer) player).stepforward$preferredMode(mode);
+        sync(player, send);
+        return status(source);
+    }
+
+    private static int reload(CommandSourceStack source, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
+        MinecraftServer server = source.getServer();
+        try {
+            POLICIES.put(server, load(server));
+        } catch (IOException | IllegalArgumentException exception) {
+            source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
+            return 0;
+        }
+        server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
+        source.sendSuccess(() -> Component.translatable("stepforward.command.reloaded"), true);
+        return 1;
+    }
+
+    private static StepPolicy configuredPolicy(MinecraftServer server) {
+        return POLICIES.getOrDefault(server, StepPolicy.DEFAULT);
+    }
+
+    private static StepPolicy load(MinecraftServer server) throws IOException {
+        return StepConfig.server(path(server));
+    }
+
+    private static Path path(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig").resolve("stepforward.properties");
+    }
+}

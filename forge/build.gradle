@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+}
+
+apply from: rootProject.file('gradle/loader.gradle')
+
+def runMod = tasks.register('prepareRunMod', Sync) {
+    from sourceSets.main.output
+    into layout.buildDirectory.dir('run-mod')
+}
+sourceSets.main.runtimeClasspath = configurations.runtimeClasspath + files(runMod)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('runs/' + name)
+            args '-mixin.config=stepforward.mixins.json'
+        }
+        register('client')
+        register('server') { args '--nogui' }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': 'stepforward.mixins.json')
+}

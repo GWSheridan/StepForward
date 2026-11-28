@@ -1,0 +1,19 @@
+sourceSets.main {
+    java.srcDir rootProject.file('common/src/main/java')
+    resources.srcDir rootProject.file('common/src/main/resources')
+}
+
+tasks.named('processResources', ProcessResources) {
+    def metadata = [version: project.version, minecraft: minecraft_version, neo: neo_version,
+                    forge: forge_version, fabricLoader: fabric_loader_version, fabricApi: fabric_api_version]
+    inputs.properties(metadata)
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'fabric.mod.json']) {
+        expand(metadata)
+    }
+}
+
+def jarName = "stepforward-${project.version}-${minecraft_version}-${project.name}.jar"
+tasks.named('jar', Jar) {
+    archiveFileName = jarName
+    from rootProject.file('LICENSE')
+}

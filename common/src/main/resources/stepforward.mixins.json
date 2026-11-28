@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "io.github.gwsheridan.stepforward.minecraft.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AttributeInstanceMixin",
+    "EntityMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ServerPlayerMixin"
+  ],
+  "client": [
+    "client.CameraMixin",
+    "client.ClientPacketListenerMixin",
+    "client.LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,13 @@
+.gradle/
+build/
+run/
+runs/
+.idea/
+.vscode/
+.local/
+.codex/
+.agents/
+AGENTS.md
+*.iml
+*.log
+hs_err_pid*
