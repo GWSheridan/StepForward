@@ -26,7 +26,7 @@ abstract class FirstSpawnWorld {
         MinecraftServer server = (MinecraftServer) (Object) this;
         boolean analyser = Boolean.getBoolean("stepforward.analyserTest");
         boolean momentum = Boolean.getBoolean("stepforward.momentumTest") || analyser;
-        boolean hud = Boolean.getBoolean("stepforward.hudTest");
+        boolean hud = Boolean.getBoolean("stepforward.hudTest") || Boolean.getBoolean("stepforward.effectsTest");
         boolean abilities = Boolean.getBoolean("stepforward.abilityTest") || hud;
         boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest")
             || Boolean.getBoolean("stepforward.chargerTest") || Boolean.getBoolean("stepforward.assemblyTest") || analyser || hud;

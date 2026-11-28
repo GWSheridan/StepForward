@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.config;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.movement.AttributeMode;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
@@ -12,6 +13,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -119,13 +121,44 @@ public final class StepConfig {
     }
 
     public static void saveHud(Path path, HudPreferences settings) throws IOException {
+        String content = "# Step Forward HUD preferences\nvisible=" + settings.visible()
+            + "\nposition=" + settings.anchor().id() + "\nscale=" + settings.scale().percent()
+            + "\nreduced-motion=" + settings.reducedMotion() + "\n";
+        writePreferences(path, content);
+    }
+
+    public static EffectPreferences effects(Path path) throws IOException {
+        Properties values = read(path, effectProperties(EffectPreferences.DEFAULT));
+        var defaults = EffectPreferences.Sound.DEFAULT;
+        var sounds = new EnumMap<KineticCue, EffectPreferences.Sound>(KineticCue.class);
+        for (KineticCue cue : KineticCue.values()) {
+            String prefix = cue.id() + ".";
+            int volume = Integer.parseInt(values.getProperty(prefix + "volume", Integer.toString(defaults.volume())));
+            sounds.put(cue, new EffectPreferences.Sound(volume, flag(values, prefix + "muted", defaults.muted())));
+        }
+        return new EffectPreferences(flag(values, "reduced-effects", false), sounds);
+    }
+
+    public static void saveEffects(Path path, EffectPreferences settings) throws IOException {
+        writePreferences(path, effectProperties(settings));
+    }
+
+    private static String effectProperties(EffectPreferences settings) {
+        var content = new StringBuilder("# Step Forward sound and effect preferences\nreduced-effects=")
+            .append(settings.reducedEffects()).append('\n');
+        for (KineticCue cue : KineticCue.values()) {
+            var sound = settings.sound(cue);
+            content.append(cue.id()).append(".volume=").append(sound.volume()).append('\n');
+            content.append(cue.id()).append(".muted=").append(sound.muted()).append('\n');
+        }
+        return content.toString();
+    }
+
+    private static void writePreferences(Path path, String content) throws IOException {
         Path target = path.toAbsolutePath();
         Files.createDirectories(target.getParent());
-        Path temporary = Files.createTempFile(target.getParent(), "stepforward-hud-", ".tmp");
+        Path temporary = Files.createTempFile(target.getParent(), "stepforward-", ".tmp");
         try {
-            String content = "# Step Forward HUD preferences\nvisible=" + settings.visible()
-                + "\nposition=" + settings.anchor().id() + "\nscale=" + settings.scale().percent()
-                + "\nreduced-motion=" + settings.reducedMotion() + "\n";
             Files.writeString(temporary, content, StandardCharsets.UTF_8);
             try {
                 Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);

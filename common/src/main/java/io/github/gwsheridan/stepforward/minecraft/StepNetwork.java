@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.AbilitySettings;
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.movement.AttributeMode;
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
@@ -15,13 +16,37 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 3;
+    public static final int PROTOCOL = 4;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
+
+    public record Cue(KineticCue effect, int containerId, Vec3 origin) implements CustomPacketPayload {
+        public static final Type<Cue> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "kinetic_cue"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Cue> CODEC = StreamCodec.ofMember(Cue::write, Cue::read);
+
+        @Override
+        public Type<Cue> type() {
+            return TYPE;
+        }
+
+        private void write(FriendlyByteBuf buffer) {
+            buffer.writeEnum(effect);
+            buffer.writeVarInt(containerId);
+            buffer.writeDouble(origin.x);
+            buffer.writeDouble(origin.y);
+            buffer.writeDouble(origin.z);
+        }
+
+        private static Cue read(FriendlyByteBuf buffer) {
+            return new Cue(buffer.readEnum(KineticCue.class), buffer.readVarInt(),
+                new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
+        }
+    }
 
     public record HudState(int energyUnits, int capacityUnits, List<Integer> cooldownTicks) implements CustomPacketPayload {
         public static final Type<HudState> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "hud_state"));

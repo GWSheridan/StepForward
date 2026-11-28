@@ -128,5 +128,19 @@
   "hud.stepforward.cooldowns": "Cooldowns",
   "hud.stepforward.ready": "Ready",
   "hud.stepforward.off": "Off",
-  "hud.stepforward.seconds": "%s s"
+  "hud.stepforward.seconds": "%s s",
+  "effects.stepforward.title": "Kinetic Effects",
+  "effects.stepforward.settings": "Kinetic Effects…",
+  "effects.stepforward.kinetic_dash": "Dash",
+  "effects.stepforward.kinetic_charger": "Charger",
+  "effects.stepforward.kinetic_workbench": "Workbench",
+  "effects.stepforward.volume": "%s Volume: %s%%",
+  "effects.stepforward.mute": "Mute",
+  "effects.stepforward.mute_hint": "Mute the %s sound without changing its volume setting.",
+  "effects.stepforward.reduced": "Reduced Effects",
+  "effects.stepforward.reduced_hint": "Hide the dash particle and station confirmation flashes. Sound volume is controlled separately.",
+  "effects.stepforward.save_error": "Could not save Kinetic Effects settings.",
+  "subtitles.stepforward.kinetic_dash": "Kinetic Dash",
+  "subtitles.stepforward.kinetic_charger": "Kinetic Core charges",
+  "subtitles.stepforward.kinetic_workbench": "Kinetic module installed"
 }

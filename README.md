@@ -43,6 +43,13 @@ and active ability cooldowns. Press **F7** in a world to turn it on, choose a
 corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.
 Your HUD preferences are saved on the client.
 
+Kinetic Dash, the Charger, and the Workbench give a sound and a short visual
+cue when an action succeeds. Open **F7 → Kinetic Effects** to set the volume
+or mute each cue. Turn on **Reduced Effects** to hide the visual cues.
+The bundled sounds are by Kenney and are licensed under CC0 1.0.
+[Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) ·
+[Interface Sounds](https://kenney.nl/assets/interface-sounds)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -83,5 +90,7 @@ Use `-PtestAssembly` to craft the station and chestplate through their
 real menus, then verify the worn chestplate.
 Use `-PtestHud` to check the displayed energy balance, a paid dash and its
 cooldown, and saving and applying the HUD display options.
+Use `-PtestEffects` to verify cue counts for successful and rejected actions,
+volume and mute settings, and reduced effects.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

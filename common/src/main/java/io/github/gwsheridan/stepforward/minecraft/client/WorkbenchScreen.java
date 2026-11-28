@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft.client;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -30,8 +31,8 @@ public final class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu
     @Override
     protected void init() {
         super.init();
-        install = addRenderableWidget(Button.builder(Component.translatable("workbench.stepforward.install"),
-            button -> send(WorkbenchMenu.INSTALL)).bounds(leftPos + 22, topPos + 59, 192, 20).build());
+        install = addRenderableWidget(new ConfirmedActionButton(leftPos + 22, topPos + 59, 192, 20,
+            Component.translatable("workbench.stepforward.install"), button -> send(WorkbenchMenu.INSTALL)));
         for (int index = 0; index < UPGRADES.length; index++) {
             KineticUpgrade upgrade = UPGRADES[index];
             int action = WorkbenchMenu.FIRST_REMOVE + index;
@@ -112,6 +113,7 @@ public final class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        KineticEffects.renderStation(graphics, this, KineticCue.WORKBENCH, leftPos + 200, topPos + 70);
         renderTooltip(graphics, mouseX, mouseY);
     }
 }

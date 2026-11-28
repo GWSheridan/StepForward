@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft.client;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
@@ -27,9 +28,9 @@ public final class ChargerScreen extends AbstractContainerScreen<ChargerMenu> {
     @Override
     protected void init() {
         super.init();
-        charge = addRenderableWidget(Button.builder(Component.translatable("charger.stepforward.charge"),
-            button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChargerMenu.CHARGE))
-            .bounds(leftPos + 26, topPos + 76, 184, 20).build());
+        charge = addRenderableWidget(new ConfirmedActionButton(leftPos + 26, topPos + 76, 184, 20,
+            Component.translatable("charger.stepforward.charge"),
+            button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChargerMenu.CHARGE)));
         containerTick();
     }
 
@@ -81,6 +82,7 @@ public final class ChargerScreen extends AbstractContainerScreen<ChargerMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        KineticEffects.renderStation(graphics, this, KineticCue.CHARGER, leftPos + 196, topPos + 87);
         renderTooltip(graphics, mouseX, mouseY);
     }
 }

@@ -1,10 +1,12 @@
 package io.github.gwsheridan.stepforward.config;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -69,4 +71,25 @@ class StepConfigTest {
         Files.writeString(server, "sprinting=maybe\n");
         assertThrows(IllegalArgumentException.class, () -> StepConfig.server(server));
     }
+
+    @Test
+    void effectPreferencesKeepIndividualVolumesWhenMuted() throws IOException {
+        Path path = directory.resolve("config/stepforward-effects.properties");
+        var defaults = StepConfig.effects(path);
+        assertFalse(defaults.reducedEffects());
+        assertEquals(0.55F, defaults.sound(KineticCue.DASH).gain());
+        var selected = new EffectPreferences(true, Map.of(
+            KineticCue.DASH, new EffectPreferences.Sound(28, false),
+            KineticCue.CHARGER, new EffectPreferences.Sound(0, false),
+            KineticCue.WORKBENCH, new EffectPreferences.Sound(72, true)));
+        StepConfig.saveEffects(path, selected);
+        var saved = StepConfig.effects(path);
+        assertEquals(selected, saved);
+        assertTrue(saved.reducedEffects());
+        assertEquals(0.28F, saved.sound(KineticCue.DASH).gain());
+        assertEquals(0F, saved.sound(KineticCue.CHARGER).gain());
+        assertEquals(0F, saved.sound(KineticCue.WORKBENCH).gain());
+        assertEquals(72, saved.sound(KineticCue.WORKBENCH).volume());
+    }
+
 }

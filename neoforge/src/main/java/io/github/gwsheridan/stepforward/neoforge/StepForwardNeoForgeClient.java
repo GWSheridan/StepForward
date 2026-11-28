@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.neoforge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
 import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
+import io.github.gwsheridan.stepforward.minecraft.client.KineticEffects;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
@@ -21,6 +22,7 @@ final class StepForwardNeoForgeClient {
     private StepForwardNeoForgeClient() {}
 
     static void install(IEventBus events) {
+        KineticEffects.install();
         events.addListener((RegisterKeyMappingsEvent event) -> {
             AbilityKeys.install(event::register, PacketDistributor::sendToServer);
             KineticHud.registerKey(event::register);

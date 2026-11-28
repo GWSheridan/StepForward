@@ -9,7 +9,7 @@ gradle.projectsEvaluated {
             filesMatching('stepforward.mixins.json') {
                 filter { line ->
                     line.replace('"ServerPlayerMixin"', '"ServerPlayerMixin", "FirstSpawnWorld"')
-                        .replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FirstSpawnClient"')
+                        .replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FirstSpawnClient", "client.KineticEffectProbe", "client.KineticParticleProbe"')
                 }
             }
             inputs.dir(target)
@@ -45,6 +45,9 @@ gradle.projectsEvaluated {
             }
             if (rootProject.hasProperty('testHud')) {
                 jvmArgs '-Dstepforward.hudTest=true'
+            }
+            if (rootProject.hasProperty('testEffects')) {
+                jvmArgs '-Dstepforward.effectsTest=true'
             }
             if (rootProject.hasProperty('chargerRole')) {
                 jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"

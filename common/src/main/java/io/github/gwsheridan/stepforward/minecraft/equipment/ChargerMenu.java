@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
+import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +13,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 public final class ChargerMenu extends SingleInputStationMenu {
     public static final MenuType<ChargerMenu> TYPE = new MenuType<>(ChargerMenu::new, FeatureFlags.DEFAULT_FLAGS);
@@ -82,6 +85,7 @@ public final class ChargerMenu extends SingleInputStationMenu {
                 var state = level.getBlockState(position);
                 if (state.getBlock() instanceof KineticChargerBlock charger) {
                     charger.pulse(level, position, state);
+                    KineticCues.emit(serverPlayer, KineticCue.CHARGER, containerId, Vec3.atCenterOf(position).add(0, 0.65, 0));
                 }
             });
         }

@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -11,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 public final class AbilityMovement {
@@ -90,6 +92,15 @@ public final class AbilityMovement {
         impulse(player, allowed);
         state.readyAt[ability.ordinal()] = now + rule.cooldownTicks();
         ((StepPlayer) player).stepforward$hud().publish(player, false);
+        if (ability == KineticAbility.KINETIC_DASH) {
+            Vec3 heading = allowed.normalize();
+            Vec3 eye = player.getEyePosition();
+            Vec3 target = eye.add(heading.scale(Math.min(rule.range() + 0.75, 4.25)))
+                .add(heading.z * 0.5, -0.26, -heading.x * 0.5);
+            Vec3 visible = player.level().clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player)).getLocation();
+            KineticCues.emit(player, KineticCue.DASH, 0, visible.subtract(target.subtract(eye).normalize().scale(0.15)));
+        }
         return true;
     }
 

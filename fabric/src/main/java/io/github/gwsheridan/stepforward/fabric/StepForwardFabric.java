@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.fabric;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.HudSync;
+import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
@@ -75,6 +76,12 @@ public final class StepForwardFabric implements ModInitializer {
         });
         PayloadTypeRegistry.playS2C().register(StepNetwork.Policy.TYPE, StepNetwork.Policy.CODEC);
         PayloadTypeRegistry.playS2C().register(StepNetwork.HudState.TYPE, StepNetwork.HudState.CODEC);
+        PayloadTypeRegistry.playS2C().register(StepNetwork.Cue.TYPE, StepNetwork.Cue.CODEC);
+        KineticCues.installTransport((player, cue) -> {
+            if (ServerPlayNetworking.canSend(player, StepNetwork.Cue.TYPE)) {
+                ServerPlayNetworking.send(player, cue);
+            }
+        });
         HudSync.install((player, state) -> {
             if (ServerPlayNetworking.canSend(player, StepNetwork.HudState.TYPE)) {
                 ServerPlayNetworking.send(player, state);

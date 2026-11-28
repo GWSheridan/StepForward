@@ -1,0 +1,8 @@
+Kinetic Dash uses laserSmall_002.ogg from Sci-Fi Sounds 1.0.
+Kinetic Workbench uses impactMetal_004.ogg from Sci-Fi Sounds 1.0.
+Kinetic Charger uses confirmation_004.ogg from Interface Sounds 1.0.
+
+Both packs were created by Kenney and released under CC0 1.0 Universal.
+https://kenney.nl/assets/sci-fi-sounds
+https://kenney.nl/assets/interface-sounds
+https://creativecommons.org/publicdomain/zero/1.0/

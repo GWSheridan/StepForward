@@ -1,9 +1,11 @@
 package io.github.gwsheridan.stepforward.fabric;
 
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
+import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
 import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
+import io.github.gwsheridan.stepforward.minecraft.client.KineticEffects;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
@@ -22,6 +24,8 @@ import net.minecraft.client.gui.screens.MenuScreens;
 public final class StepForwardFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        KineticEffects.install();
+        ClientPlayNetworking.registerGlobalReceiver(StepNetwork.Cue.TYPE, (cue, context) -> KineticCues.receive(cue));
         ClientPlayNetworking.registerGlobalReceiver(StepNetwork.Policy.TYPE,
             (policy, context) -> StepAssist.accept(policy));
         ClientPlayNetworking.registerGlobalReceiver(StepNetwork.HudState.TYPE,

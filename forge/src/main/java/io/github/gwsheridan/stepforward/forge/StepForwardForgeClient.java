@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.forge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
 import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
+import io.github.gwsheridan.stepforward.minecraft.client.KineticEffects;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
@@ -23,6 +24,7 @@ final class StepForwardForgeClient {
     private StepForwardForgeClient() {}
 
     static void install(IEventBus events, SimpleChannel channel) {
+        KineticEffects.install();
         events.addListener((RegisterKeyMappingsEvent event) -> {
             AbilityKeys.install(event::register, intent -> channel.send(intent, PacketDistributor.SERVER.noArg()));
             KineticHud.registerKey(event::register);

@@ -81,7 +81,7 @@ public final class HudPlaytest {
                 }
                 if (ticks == 4) {
                     capture(game, "12-kinetic-hud-settings.png");
-                    click(game, 4, 1);
+                    click(game, 5, 1);
                     require(game.screen == null && saved().equals(LARGE_RIGHT), "Four settings saved from the screen");
                     if (integrated) {
                         var server = game.getSingleplayerServer();
@@ -144,7 +144,7 @@ public final class HudPlaytest {
                     click(game, 1, 1);
                     click(game, 2, 2);
                     click(game, 3, 1);
-                    click(game, 4, 1);
+                    click(game, 5, 1);
                     require(saved().equals(SMALL_LEFT), "Saved the smaller HUD in the top left");
                     advance(Stage.SMALL);
                 }
@@ -170,7 +170,7 @@ public final class HudPlaytest {
             case HIDE_OPTION -> {
                 if (game.screen instanceof HudSettingsScreen) {
                     click(game, 0, 1);
-                    click(game, 4, 1);
+                    click(game, 5, 1);
                     require(saved().equals(new HudPreferences(false, SMALL_LEFT.anchor(), SMALL_LEFT.scale(), false)),
                         "Visibility saved independently of other settings");
                     advance(Stage.HIDDEN);

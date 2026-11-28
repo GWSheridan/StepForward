@@ -1,0 +1,14 @@
+{
+  "kinetic_dash": {
+    "subtitle": "subtitles.stepforward.kinetic_dash",
+    "sounds": ["stepforward:kinetic_dash"]
+  },
+  "kinetic_charger": {
+    "subtitle": "subtitles.stepforward.kinetic_charger",
+    "sounds": ["stepforward:kinetic_charger"]
+  },
+  "kinetic_workbench": {
+    "subtitle": "subtitles.stepforward.kinetic_workbench",
+    "sounds": ["stepforward:kinetic_workbench"]
+  }
+}

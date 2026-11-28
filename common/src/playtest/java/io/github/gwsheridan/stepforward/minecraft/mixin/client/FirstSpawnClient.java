@@ -47,6 +47,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.client.HudPlaytest;
+import io.github.gwsheridan.stepforward.minecraft.client.CuePlaytest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Final;
@@ -82,6 +83,8 @@ abstract class FirstSpawnClient {
     @Unique private CalibrationPlaytest stepforward$calibration;
     @Unique private AssemblyPlaytest stepforward$assembly;
     @Unique private HudPlaytest stepforward$hud;
+    @Unique private CuePlaytest stepforward$effects;
+    @Unique private boolean stepforward$effectsReady;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -98,6 +101,9 @@ abstract class FirstSpawnClient {
             game.options.pauseOnLostFocus = false;
             game.options.renderDistance().set(4);
             game.options.simulationDistance().set(5);
+            if (Boolean.getBoolean("stepforward.effectsTest")) {
+                stepforward$effects = new CuePlaytest(game);
+            }
             String dedicated = System.getProperty("stepforward.testDedicated", "");
             if (!dedicated.isEmpty()) {
                 if (!chargerRole.isEmpty()) {
@@ -119,6 +125,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$effectsReady && player != null) {
+            stepforward$effects.tick(game, player);
+            return;
+        }
         if (stepforward$hud != null && player != null) {
             stepforward$hud.tick(game, player);
             return;
@@ -240,6 +250,8 @@ abstract class FirstSpawnClient {
                     stepforward$assembly = new AssemblyPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.hudTest")) {
                     stepforward$hud = new HudPlaytest(game);
+                } else if (stepforward$effects != null) {
+                    stepforward$effectsReady = true;
                 } else {
                     game.stop();
                 }
@@ -319,6 +331,8 @@ abstract class FirstSpawnClient {
                     stepforward$assembly = new AssemblyPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.hudTest")) {
                     stepforward$hud = new HudPlaytest(game);
+                } else if (stepforward$effects != null) {
+                    stepforward$effectsReady = true;
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

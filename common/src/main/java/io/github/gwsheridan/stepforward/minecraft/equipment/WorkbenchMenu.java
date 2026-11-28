@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.effects.KineticCue;
+import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
@@ -17,6 +19,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 public final class WorkbenchMenu extends AbstractContainerMenu {
     public static final MenuType<WorkbenchMenu> TYPE = new MenuType<>(WorkbenchMenu::new, FeatureFlags.DEFAULT_FLAGS);
@@ -143,6 +146,8 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         inputs.setItem(BOOTS, upgraded);
         inputs.removeItem(MODULE, 1);
         pulse();
+        access.execute((level, position) -> KineticCues.emit(player, KineticCue.WORKBENCH, containerId,
+            Vec3.atCenterOf(position).add(0, 0.65, 0)));
         return reply(Feedback.INSTALLED);
     }
 

@@ -29,7 +29,7 @@ final class HudSettingsScreen extends Screen {
     protected void init() {
         int buttonWidth = Math.min(width - 16, 212);
         int x = (width - buttonWidth) / 2;
-        int y = height / 2 - 58;
+        int y = height / 2 - 68;
         addRenderableWidget(CycleButton.onOffBuilder(visible)
             .create(x, y, buttonWidth, 20, Component.translatable("hud.stepforward.visible"),
                 (button, value) -> visible = value));
@@ -45,17 +45,20 @@ final class HudSettingsScreen extends Screen {
         addRenderableWidget(CycleButton.onOffBuilder(reducedMotion)
             .create(x, y + 72, buttonWidth, 20, Component.translatable("hud.stepforward.reduced_motion"),
                 (button, value) -> reducedMotion = value));
+        addRenderableWidget(Button.builder(Component.translatable("effects.stepforward.settings"),
+            button -> minecraft.setScreen(new EffectSettingsScreen(this, KineticEffects.preferences(minecraft))))
+            .bounds(x, y + 98, buttonWidth, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> save())
-            .bounds(x, y + 103, buttonWidth, 20).build());
+            .bounds(x, y + 122, buttonWidth, 20).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 78, 0xFFE5F6FF);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 88, 0xFFE5F6FF);
         if (failed) {
             graphics.drawCenteredString(font, Component.translatable("hud.stepforward.save_error"),
-                width / 2, height / 2 + 70, 0xFFFF9090);
+                width / 2, height / 2 + 79, 0xFFFF9090);
         }
     }
 
