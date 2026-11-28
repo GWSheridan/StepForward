@@ -12,4 +12,8 @@ public interface StepPlayer {
     StepPolicy stepforward$resolvePolicy(StepPolicy configured);
 
     CameraStep stepforward$camera();
+
+    AbilityMovement.State stepforward$abilities();
+
+    KineticEnergy stepforward$energy();
 }

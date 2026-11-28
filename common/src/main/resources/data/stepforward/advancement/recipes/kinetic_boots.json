@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_kinetic_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "stepforward:kinetic_core"}]}
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "stepforward:kinetic_boots"}
+    }
+  },
+  "requirements": [["has_kinetic_core", "has_recipe"]],
+  "rewards": {"recipes": ["stepforward:kinetic_boots"]}
+}

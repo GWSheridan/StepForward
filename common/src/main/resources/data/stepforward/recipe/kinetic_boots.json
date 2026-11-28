@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["I I", "IKI", "C C"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "K": {"item": "stepforward:kinetic_core"},
+    "C": {"item": "minecraft:copper_ingot"}
+  },
+  "result": {"id": "stepforward:kinetic_boots", "count": 1}
+}

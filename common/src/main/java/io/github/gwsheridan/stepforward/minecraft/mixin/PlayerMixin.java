@@ -1,10 +1,13 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
+import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
+import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import io.github.gwsheridan.stepforward.movement.CameraStep;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,6 +25,10 @@ abstract class PlayerMixin implements StepPlayer {
     private StepPolicy stepforward$effectivePolicy;
     @Unique
     private CameraStep stepforward$camera;
+    @Unique
+    private AbilityMovement.State stepforward$abilities;
+    @Unique
+    private KineticEnergy stepforward$energy;
 
     @Override
     public MovementMode stepforward$preferredMode() {
@@ -51,20 +58,54 @@ abstract class PlayerMixin implements StepPlayer {
         return stepforward$camera;
     }
 
+    @Override
+    public AbilityMovement.State stepforward$abilities() {
+        if (stepforward$abilities == null) {
+            stepforward$abilities = new AbilityMovement.State();
+        }
+        return stepforward$abilities;
+    }
+
+    @Override
+    public KineticEnergy stepforward$energy() {
+        if (stepforward$energy == null) {
+            stepforward$energy = new KineticEnergy();
+        }
+        return stepforward$energy;
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void stepforward$tickAbilities(CallbackInfo callback) {
+        if ((Object) this instanceof ServerPlayer player) {
+            if (stepforward$abilities != null) {
+                AbilityMovement.tick(player, stepforward$abilities);
+            }
+            if (stepforward$energy != null || KineticEnergy.policy(player).enabled()) {
+                stepforward$energy().tick(player);
+            }
+        }
+    }
+
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void stepforward$readPreference(CompoundTag tag, CallbackInfo callback) {
         CompoundTag data = tag.getCompound("stepforward");
         stepforward$preferredMode(MovementMode.byId(data.getString("mode")).orElse(null));
+        if (data.contains("energy_milli")) {
+            stepforward$energy().restore(data.getInt("energy_milli"));
+        }
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void stepforward$writePreference(CompoundTag tag, CallbackInfo callback) {
         CompoundTag data = tag.getCompound("stepforward");
-        data.putInt("version", 1);
+        data.putInt("version", 2);
         if (stepforward$preferredMode != null) {
             data.putString("mode", stepforward$preferredMode.id());
         } else {
             data.remove("mode");
+        }
+        if (stepforward$energy != null) {
+            data.putInt("energy_milli", stepforward$energy.units());
         }
         tag.put("stepforward", data);
     }

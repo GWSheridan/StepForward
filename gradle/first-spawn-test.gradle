@@ -1,0 +1,36 @@
+gradle.projectsEvaluated {
+    if (gradle.startParameter.taskNames.any { !it.endsWith(':runClient') }) {
+        throw new GradleException('The first-spawn fixture can only be used with a loader runClient task.')
+    }
+    def target = rootProject.file('common/src/playtest/java')
+    rootProject.subprojects.findAll { it.name in ['fabric', 'forge', 'neoforge'] }.each { loader ->
+        loader.sourceSets.main.java.srcDir(target)
+        loader.tasks.named('processResources') {
+            filesMatching('stepforward.mixins.json') {
+                filter { line ->
+                    line.replace('"ServerPlayerMixin"', '"ServerPlayerMixin", "FirstSpawnWorld"')
+                        .replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FirstSpawnClient"')
+                }
+            }
+            inputs.dir(target)
+        }
+        loader.tasks.named('runClient') {
+            jvmArgs '-Dstepforward.firstSpawnTest=true'
+            if (rootProject.hasProperty('testMomentum')) {
+                jvmArgs '-Dstepforward.momentumTest=true'
+            }
+            if (rootProject.hasProperty('testAbilities')) {
+                jvmArgs '-Dstepforward.abilityTest=true'
+            }
+            if (rootProject.hasProperty('captureProof')) {
+                jvmArgs '-Dstepforward.captureProof=true'
+            }
+            if (rootProject.hasProperty('testEnergy')) {
+                jvmArgs '-Dstepforward.energyTest=true'
+            }
+            if (rootProject.hasProperty('testDedicated')) {
+                jvmArgs "-Dstepforward.testDedicated=${rootProject.property('testDedicated')}"
+            }
+        }
+    }
+}

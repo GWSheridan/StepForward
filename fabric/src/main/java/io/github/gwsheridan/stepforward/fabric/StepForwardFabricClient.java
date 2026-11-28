@@ -2,7 +2,9 @@ package io.github.gwsheridan.stepforward.fabric;
 
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
+import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public final class StepForwardFabricClient implements ClientModInitializer {
@@ -10,5 +12,6 @@ public final class StepForwardFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(StepNetwork.Policy.TYPE,
             (policy, context) -> StepAssist.accept(policy));
+        AbilityKeys.install(KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
     }
 }

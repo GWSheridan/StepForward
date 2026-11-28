@@ -1,26 +1,55 @@
 package io.github.gwsheridan.stepforward.neoforge;
 
+import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(StepNetwork.MOD_ID)
 public final class StepForwardNeoForge {
-    public StepForwardNeoForge(IEventBus modBus) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
+    public StepForwardNeoForge(IEventBus modBus, Dist distribution) {
+        modBus.addListener((RegisterEvent event) -> {
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.MATERIAL.location(), StepEquipment::material);
+            event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
+            event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
+        });
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS));
+            }
+            if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CORE));
+            }
+        });
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(Integer.toString(StepNetwork.PROTOCOL))
             .playToClient(StepNetwork.Policy.TYPE, StepNetwork.Policy.CODEC,
-                (policy, context) -> StepAssist.accept(policy)));
+                (policy, context) -> StepAssist.accept(policy))
+            .playToServer(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC, (intent, context) -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    AbilityMovement.tryActivate(player, intent.ability());
+                }
+            }));
+        if (distribution == Dist.CLIENT) {
+            StepForwardNeoForgeClient.install(modBus);
+        }
         IEventBus events = NeoForge.EVENT_BUS;
         events.addListener((ServerAboutToStartEvent event) -> StepServer.start(event.getServer()));
         events.addListener((ServerStoppedEvent event) -> StepServer.stop(event.getServer()));

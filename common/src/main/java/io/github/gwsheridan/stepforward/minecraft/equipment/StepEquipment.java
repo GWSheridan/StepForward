@@ -1,0 +1,42 @@
+package io.github.gwsheridan.stepforward.minecraft.equipment;
+
+import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+
+public final class StepEquipment {
+    public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
+    public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
+    public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
+
+    private StepEquipment() {}
+
+    public static ArmorMaterial material() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 2), 13, SoundEvents.ARMOR_EQUIP_IRON,
+            () -> Ingredient.of(Items.COPPER_INGOT), List.of(new ArmorMaterial.Layer(MATERIAL.location())),
+            0.0F, 0.0F);
+    }
+
+    public static Item boots() {
+        var registry = BuiltInRegistries.ARMOR_MATERIAL;
+        var holder = registry.getHolder(MATERIAL).orElseGet(() ->
+            ((WritableRegistry<ArmorMaterial>) registry).createRegistrationLookup().getOrThrow(MATERIAL));
+        return new KineticBootsItem(holder);
+    }
+
+    public static Item core() {
+        return new KineticCoreItem(new Item.Properties().stacksTo(1));
+    }
+}

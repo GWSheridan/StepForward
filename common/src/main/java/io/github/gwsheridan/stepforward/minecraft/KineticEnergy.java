@@ -1,0 +1,130 @@
+package io.github.gwsheridan.stepforward.minecraft;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.gwsheridan.stepforward.movement.EnergyProfile;
+import io.github.gwsheridan.stepforward.movement.EnergyStore;
+import io.github.gwsheridan.stepforward.movement.MovementEnergyWindow;
+import java.util.Locale;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+public final class KineticEnergy {
+    private static final TagKey<Item> GENERATION_EQUIPMENT = TagKey.create(Registries.ITEM,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "energy_generation_equipment"));
+    private static final TagKey<Item> EFFICIENT_BOOTS = TagKey.create(Registries.ITEM,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "efficient_boots"));
+
+    private final EnergyStore store = new EnergyStore();
+    private final MovementEnergyWindow window = new MovementEnergyWindow();
+    private Vec3 lastPosition;
+    private ResourceKey<Level> lastDimension;
+    private long suppressUntil;
+
+    public int units() {
+        return store.units();
+    }
+
+    public void restore(int units) {
+        store.restore(units);
+        resetMovement();
+    }
+
+    public void tick(ServerPlayer player) {
+        EnergyProfile profile = policy(player);
+        var dimension = player.level().dimension();
+        Vec3 position = player.position();
+        if (!profile.enabled() || player.server.getTickCount() < suppressUntil || !player.isAlive()
+            || player.isSpectator() || player.isCreative() || player.getAbilities().flying || player.isFallFlying()
+            || player.isPassenger() || player.isSleeping() || player.isInLava()
+            || !profile.allowUnequipped() && !hasGenerationEquipment(player)) {
+            resetMovement();
+            return;
+        }
+        store.normalise(profile);
+        Vec3 previous = lastPosition;
+        lastPosition = position;
+        if (lastDimension != dimension || previous == null || previous.distanceToSqr(position) > 2.6) {
+            lastDimension = dimension;
+            window.reset();
+            return;
+        }
+        Vec3 displacement = position.subtract(previous);
+        boolean aquatic = player.isInWater();
+        boolean climbing = player.onClimbable();
+        boolean movedHorizontally = displacement.horizontalDistanceSqr() > 0.0002;
+        double vertical = aquatic || climbing ? displacement.y : 0.0;
+        double effort = aquatic ? 1.1 : climbing ? 1.2 : player.isSprinting() ? 1.4 : 1.0;
+        if (!aquatic && !climbing && movedHorizontally && displacement.y > 0.3) {
+            effort *= 1.18;
+        }
+        if (player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
+            effort *= 1.15;
+        }
+        store.credit(window.sample(displacement.x, vertical, displacement.z, effort, profile), profile);
+    }
+
+    public boolean tryPower(ServerPlayer player, int cost, boolean emergency, int duration) {
+        EnergyProfile profile = policy(player);
+        if (!profile.enabled()) {
+            return true;
+        }
+        if (!store.pay(cost * EnergyProfile.UNITS_PER_KE, emergency, profile)) {
+            return false;
+        }
+        suppressUntil = Math.max(suppressUntil, (long) player.server.getTickCount() + duration + 10L);
+        resetMovement();
+        return true;
+    }
+
+    public int transferOut(int requested, EnergyProfile profile) {
+        store.normalise(profile);
+        int amount = Math.clamp(requested, 0, Math.max(0, store.units() - profile.reserveUnits()));
+        return store.pay(amount, false, profile) ? amount : 0;
+    }
+
+    public int transferIn(int requested, EnergyProfile profile) {
+        return store.credit(requested, profile);
+    }
+
+    public void resetMovement() {
+        lastPosition = null;
+        lastDimension = null;
+        window.reset();
+    }
+
+    static int report(CommandSourceStack source) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        EnergyProfile profile = policy(player);
+        var energy = ((StepPlayer) player).stepforward$energy();
+        if (profile.enabled()) {
+            energy.store.normalise(profile);
+        }
+        String amount = String.format(Locale.ROOT, "%.2f", energy.units() / (double) EnergyProfile.UNITS_PER_KE);
+        source.sendSuccess(() -> profile.enabled()
+            ? Component.translatable("stepforward.command.energy", amount, profile.capacity(), profile.emergencyReserve())
+            : Component.translatable("stepforward.command.energy_disabled"), false);
+        return 1;
+    }
+
+    public static EnergyProfile policy(ServerPlayer player) {
+        return StepServer.configuredSettings(player.server).energy();
+    }
+
+    private static boolean hasGenerationEquipment(ServerPlayer player) {
+        for (var stack : player.getArmorSlots()) {
+            if (stack.is(GENERATION_EQUIPMENT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

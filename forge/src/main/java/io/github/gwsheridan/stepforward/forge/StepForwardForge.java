@@ -1,32 +1,66 @@
 package io.github.gwsheridan.stepforward.forge;
 
+import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
+import net.minecraftforge.registries.RegisterEvent;
 
 @Mod(StepNetwork.MOD_ID)
 public final class StepForwardForge {
     private static final SimpleChannel CHANNEL = ChannelBuilder.named(StepNetwork.Policy.TYPE.id())
-        .networkProtocolVersion(1).simpleChannel();
+        .networkProtocolVersion(StepNetwork.PROTOCOL).simpleChannel();
 
-    public StepForwardForge() {
+    public StepForwardForge(FMLJavaModLoadingContext loading) {
+        var modBus = loading.getModEventBus();
+        modBus.addListener((RegisterEvent event) -> {
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.MATERIAL.location(), StepEquipment::material);
+            event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
+            event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
+        });
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS));
+            }
+            if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CORE));
+            }
+        });
         CHANNEL.messageBuilder(StepNetwork.Policy.class, NetworkDirection.PLAY_TO_CLIENT)
             .codec(StepNetwork.Policy.CODEC)
             .consumerMainThread((policy, context) -> StepAssist.accept(policy))
             .add();
+        CHANNEL.messageBuilder(StepNetwork.AbilityIntent.class, NetworkDirection.PLAY_TO_SERVER)
+            .codec(StepNetwork.AbilityIntent.CODEC)
+            .consumerMainThread((intent, context) -> {
+                if (context.getSender() != null) {
+                    AbilityMovement.tryActivate(context.getSender(), intent.ability());
+                }
+            }).add();
         CHANNEL.build();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            StepForwardForgeClient.install(modBus, CHANNEL);
+        }
         var events = MinecraftForge.EVENT_BUS;
         events.addListener((ServerAboutToStartEvent event) -> StepServer.start(event.getServer()));
         events.addListener((ServerStoppedEvent event) -> StepServer.stop(event.getServer()));

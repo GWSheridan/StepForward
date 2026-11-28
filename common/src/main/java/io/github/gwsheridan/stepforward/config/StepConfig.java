@@ -1,6 +1,9 @@
 package io.github.gwsheridan.stepforward.config;
 
 import io.github.gwsheridan.stepforward.movement.AttributeMode;
+import io.github.gwsheridan.stepforward.movement.EnergyProfile;
+import io.github.gwsheridan.stepforward.movement.KineticAbility;
+import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import java.io.IOException;
@@ -23,10 +26,33 @@ public final class StepConfig {
         suppress-auto-jump=true
         allow-player-modes=true
         """;
+    private static final String MOMENTUM_DEFAULTS = """
+        # Optional input acceleration and traction
+        momentum.enabled=false
+        momentum.acceleration=0.36
+        momentum.braking=0.48
+        momentum.turning=0.32
+        momentum.sprint-grip=0.84
+        momentum.air-control=0.55
+        momentum.swim-control=0.8
+        momentum.climb-control=0.9
+        momentum.landing-retention=0.82
+        """;
     private static final String CLIENT_DEFAULTS = """
         # Step Forward visual preferences
         smooth-camera=true
         reduced-motion=false
+        """;
+    private static final String ENERGY_DEFAULTS = """
+        # Kinetic Energy policy for this world
+        enabled=false
+        allow-unequipped-generation=true
+        capacity=100
+        emergency-reserve=8
+        energy-per-block=1.5
+        generation-limit-per-second=6.0
+        passive-regeneration-per-second=0.0
+        death-retention=0.5
         """;
 
     private StepConfig() {}
@@ -52,9 +78,56 @@ public final class StepConfig {
             attributeMode);
     }
 
+    public static MomentumProfile momentum(Path path) throws IOException {
+        Properties properties = read(path, MOMENTUM_DEFAULTS);
+        MomentumProfile defaultsMomentum = MomentumProfile.DEFAULT;
+        return new MomentumProfile(
+            flag(properties, "momentum.enabled", defaultsMomentum.enabled()),
+            decimal(properties, "momentum.acceleration", defaultsMomentum.acceleration()),
+            decimal(properties, "momentum.braking", defaultsMomentum.braking()),
+            decimal(properties, "momentum.turning", defaultsMomentum.turning()),
+            decimal(properties, "momentum.sprint-grip", defaultsMomentum.sprintGrip()),
+            decimal(properties, "momentum.air-control", defaultsMomentum.airControl()),
+            decimal(properties, "momentum.swim-control", defaultsMomentum.swimControl()),
+            decimal(properties, "momentum.climb-control", defaultsMomentum.climbControl()),
+            decimal(properties, "momentum.landing-retention", defaultsMomentum.landingRetention()));
+    }
+
     public static Visual client(Path path) throws IOException {
         Properties properties = read(path, CLIENT_DEFAULTS);
         return new Visual(flag(properties, "smooth-camera", true), flag(properties, "reduced-motion", false));
+    }
+
+    public static AbilitySettings abilities(Path path) throws IOException {
+        StringBuilder template = new StringBuilder("# Optional movement abilities for this world\nenabled=false\n");
+        for (KineticAbility ability : KineticAbility.values()) {
+            var defaults = ability.defaults();
+            String prefix = ability.id() + ".";
+            template.append('\n')
+                .append(prefix).append("enabled=true\n")
+                .append(prefix).append("multiplayer=true\n")
+                .append(prefix).append("cooldown=").append(defaults.cooldownTicks()).append('\n')
+                .append(prefix).append("strength=").append(defaults.strength()).append('\n')
+                .append(prefix).append("range=").append(defaults.range()).append('\n')
+                .append(prefix).append("duration=").append(defaults.durationTicks()).append('\n')
+                .append(prefix).append("required-item=\n")
+                .append(prefix).append("energy-cost=").append(defaults.energyCost()).append('\n');
+        }
+        Properties properties = read(path, template.toString());
+        return new AbilitySettings(flag(properties, "enabled", false), properties);
+    }
+
+    public static EnergyProfile energy(Path path) throws IOException {
+        Properties properties = read(path, ENERGY_DEFAULTS);
+        EnergyProfile defaults = EnergyProfile.DEFAULT;
+        return new EnergyProfile(flag(properties, "enabled", defaults.enabled()),
+            flag(properties, "allow-unequipped-generation", defaults.allowUnequipped()),
+            Integer.parseInt(properties.getProperty("capacity", Integer.toString(defaults.capacity()))),
+            Integer.parseInt(properties.getProperty("emergency-reserve", Integer.toString(defaults.emergencyReserve()))),
+            decimal(properties, "energy-per-block", defaults.perBlock()),
+            decimal(properties, "generation-limit-per-second", defaults.generationLimit()),
+            decimal(properties, "passive-regeneration-per-second", defaults.passiveRegeneration()),
+            decimal(properties, "death-retention", defaults.deathRetention()));
     }
 
     private static Properties read(Path path, String defaults) throws IOException {
@@ -69,16 +142,16 @@ public final class StepConfig {
         return properties;
     }
 
-    private static boolean flag(Properties properties, String key, boolean fallback) {
-        String value = properties.getProperty(key);
-        if (value == null) {
-            return fallback;
-        }
-        return switch (value) {
+    static boolean flag(Properties properties, String key, boolean fallback) {
+        return switch (properties.getProperty(key, Boolean.toString(fallback))) {
             case "true" -> true;
             case "false" -> false;
             default -> throw new IllegalArgumentException("Invalid boolean for " + key);
         };
+    }
+
+    private static float decimal(Properties properties, String key, float fallback) {
+        return Float.parseFloat(properties.getProperty(key, Float.toString(fallback)));
     }
 
     public record Visual(boolean smoothCamera, boolean reducedMotion) {

@@ -4,7 +4,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import io.github.gwsheridan.stepforward.config.AbilitySettings;
 import io.github.gwsheridan.stepforward.config.StepConfig;
+import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
+import io.github.gwsheridan.stepforward.movement.EnergyProfile;
+import io.github.gwsheridan.stepforward.movement.MomentumProfile;
+import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import java.io.IOException;
@@ -27,18 +32,40 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class StepServer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<MinecraftServer, StepPolicy> POLICIES = new IdentityHashMap<>();
+    private static final Map<MinecraftServer, WorldMovementSettings> POLICIES = new IdentityHashMap<>();
 
     private StepServer() {}
 
     public static void start(MinecraftServer server) {
+        StepPolicy stepping;
+        MomentumProfile momentum;
+        AbilitySettings abilities;
+        EnergyProfile energy;
         try {
-            POLICIES.put(server, load(server));
+            stepping = StepConfig.server(configPath(server, "stepforward.properties"));
         } catch (IOException | IllegalArgumentException exception) {
-            POLICIES.put(server, StepPolicy.DISABLED);
-            LOGGER.error("Unable to load {}. Step Assist stays disabled until the policy is reloaded.",
-                path(server), exception);
+            stepping = StepPolicy.DISABLED;
+            LOGGER.error("Step Assist policy could not load. It stays disabled until the policy is reloaded.", exception);
         }
+        try {
+            momentum = StepConfig.momentum(configPath(server, "stepforward-momentum.properties"));
+        } catch (IOException | IllegalArgumentException exception) {
+            momentum = MomentumProfile.DEFAULT;
+            LOGGER.error("Momentum settings could not load. Momentum stays disabled until settings are reloaded.", exception);
+        }
+        try {
+            abilities = StepConfig.abilities(configPath(server, "stepforward-abilities.properties"));
+        } catch (IOException | IllegalArgumentException exception) {
+            abilities = AbilitySettings.DISABLED;
+            LOGGER.error("Movement ability settings could not load. Abilities stay disabled until settings are reloaded.", exception);
+        }
+        try {
+            energy = StepConfig.energy(configPath(server, "stepforward-energy.properties"));
+        } catch (IOException | IllegalArgumentException exception) {
+            energy = EnergyProfile.DEFAULT;
+            LOGGER.error("Kinetic Energy settings could not load. Energy stays disabled until settings are reloaded.", exception);
+        }
+        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy));
     }
 
     public static void stop(MinecraftServer server) {
@@ -46,11 +73,14 @@ public final class StepServer {
     }
 
     public static StepPolicy policy(ServerPlayer player) {
-        return ((StepPlayer) player).stepforward$resolvePolicy(configuredPolicy(player.server));
+        return ((StepPlayer) player).stepforward$resolvePolicy(configuredSettings(player.server).stepping());
     }
 
     public static void sync(ServerPlayer player, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
-        send.accept(player, new StepNetwork.Policy(policy(player)));
+        var settings = configuredSettings(player.server);
+        send.accept(player, new StepNetwork.Policy(
+            new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT),
+            settings.abilities().mask(AbilityMovement.isSharedWorld(player))));
     }
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher,
@@ -62,6 +92,29 @@ public final class StepServer {
             .then(literal("attributes").executes(context -> StepDiagnostics.attributes(context.getSource())))
             .then(literal("compatibility").executes(context -> StepDiagnostics.compatibility(context.getSource(), modVersion)))
             .then(literal("conflicts").executes(context -> StepDiagnostics.conflicts(context.getSource())))
+            .then(literal("energy").executes(context -> KineticEnergy.report(context.getSource())))
+            .then(literal("reset").requires(source -> source.hasPermission(2)).then(literal("energy")
+                .then(literal("confirm").executes(context -> {
+                    var player = context.getSource().getPlayerOrException();
+                    ((StepPlayer) player).stepforward$energy().restore(0);
+                    context.getSource().sendSuccess(() -> Component.translatable("stepforward.command.energy_reset"), true);
+                    return 1;
+                }))))
+            .then(literal("ability").then(argument("ability", StringArgumentType.word())
+                .suggests((context, builder) -> {
+                    Arrays.stream(KineticAbility.values()).map(KineticAbility::id)
+                        .filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
+                    return builder.buildFuture();
+                })
+                .executes(context -> {
+                    var source = context.getSource();
+                    var ability = KineticAbility.byId(StringArgumentType.getString(context, "ability"));
+                    if (ability.isPresent() && AbilityMovement.tryActivate(source.getPlayerOrException(), ability.get())) {
+                        return 1;
+                    }
+                    source.sendFailure(Component.translatable("stepforward.command.ability_unavailable"));
+                    return 0;
+                })))
             .then(literal("debug").requires(source -> source.hasPermission(2)).executes(context -> {
                 var source = context.getSource();
                 StepDiagnostics.compatibility(source, modVersion);
@@ -96,7 +149,7 @@ public final class StepServer {
     private static int changeMode(CommandSourceStack source, String requested,
                                   BiConsumer<ServerPlayer, StepNetwork.Policy> send)
         throws CommandSyntaxException {
-        if (!configuredPolicy(source.getServer()).allowPlayerModes()) {
+        if (!configuredSettings(source.getServer()).stepping().allowPlayerModes()) {
             source.sendFailure(Component.translatable("stepforward.command.mode_locked"));
             return 0;
         }
@@ -114,7 +167,11 @@ public final class StepServer {
     private static int reload(CommandSourceStack source, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
         MinecraftServer server = source.getServer();
         try {
-            POLICIES.put(server, load(server));
+            POLICIES.put(server, new WorldMovementSettings(
+                StepConfig.server(configPath(server, "stepforward.properties")),
+                StepConfig.momentum(configPath(server, "stepforward-momentum.properties")),
+                StepConfig.abilities(configPath(server, "stepforward-abilities.properties")),
+                StepConfig.energy(configPath(server, "stepforward-energy.properties"))));
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
@@ -124,15 +181,11 @@ public final class StepServer {
         return 1;
     }
 
-    private static StepPolicy configuredPolicy(MinecraftServer server) {
-        return POLICIES.getOrDefault(server, StepPolicy.DEFAULT);
+    public static WorldMovementSettings configuredSettings(MinecraftServer server) {
+        return POLICIES.getOrDefault(server, WorldMovementSettings.DEFAULT);
     }
 
-    private static StepPolicy load(MinecraftServer server) throws IOException {
-        return StepConfig.server(path(server));
-    }
-
-    private static Path path(MinecraftServer server) {
-        return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig").resolve("stepforward.properties");
+    private static Path configPath(MinecraftServer server, String fileName) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig").resolve(fileName);
     }
 }

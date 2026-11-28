@@ -1,6 +1,11 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
+import io.github.gwsheridan.stepforward.config.AbilitySettings;
 import io.github.gwsheridan.stepforward.movement.AttributeMode;
+import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
+import io.github.gwsheridan.stepforward.movement.EnergyProfile;
+import io.github.gwsheridan.stepforward.movement.KineticAbility;
+import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,12 +16,13 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
+    public static final int PROTOCOL = 2;
 
     private StepNetwork() {}
 
-    public record Policy(StepPolicy value) implements CustomPacketPayload {
+    public record Policy(WorldMovementSettings value, int abilityMask) implements CustomPacketPayload {
         public static final Type<Policy> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "policy"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Policy> CODEC = StreamCodec.ofMember(
             Policy::write, Policy::read);
 
@@ -26,24 +32,57 @@ public final class StepNetwork {
         }
 
         private void write(FriendlyByteBuf buffer) {
-            buffer.writeUtf(value.mode().id(), 16);
-            buffer.writeFloat(value.height());
-            buffer.writeFloat(value.limit());
-            buffer.writeBoolean(value.sprinting());
-            buffer.writeBoolean(value.sneaking());
-            buffer.writeBoolean(value.edgeProtection());
-            buffer.writeBoolean(value.preserveExternalHeight());
-            buffer.writeBoolean(value.suppressAutoJump());
-            buffer.writeBoolean(value.allowPlayerModes());
-            buffer.writeUtf(value.attributeMode().id(), 16);
+            StepPolicy stepping = value.stepping();
+            buffer.writeUtf(stepping.mode().id(), 16);
+            buffer.writeFloat(stepping.height());
+            buffer.writeFloat(stepping.limit());
+            buffer.writeBoolean(stepping.sprinting());
+            buffer.writeBoolean(stepping.sneaking());
+            buffer.writeBoolean(stepping.edgeProtection());
+            buffer.writeBoolean(stepping.preserveExternalHeight());
+            buffer.writeBoolean(stepping.suppressAutoJump());
+            buffer.writeBoolean(stepping.allowPlayerModes());
+            buffer.writeUtf(stepping.attributeMode().id(), 16);
+            MomentumProfile momentum = value.momentum();
+            buffer.writeBoolean(momentum.enabled());
+            buffer.writeFloat(momentum.acceleration());
+            buffer.writeFloat(momentum.braking());
+            buffer.writeFloat(momentum.turning());
+            buffer.writeFloat(momentum.sprintGrip());
+            buffer.writeFloat(momentum.airControl());
+            buffer.writeFloat(momentum.swimControl());
+            buffer.writeFloat(momentum.climbControl());
+            buffer.writeFloat(momentum.landingRetention());
+            buffer.writeVarInt(abilityMask);
         }
 
         private static Policy read(FriendlyByteBuf buffer) {
             MovementMode mode = MovementMode.byId(buffer.readUtf(16)).orElseThrow();
-            return new Policy(new StepPolicy(mode, buffer.readFloat(), buffer.readFloat(),
+            StepPolicy stepping = new StepPolicy(mode, buffer.readFloat(), buffer.readFloat(),
                 buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean(),
                 buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean(),
-                AttributeMode.byId(buffer.readUtf(16)).orElseThrow()));
+                AttributeMode.byId(buffer.readUtf(16)).orElseThrow());
+            MomentumProfile momentum = new MomentumProfile(buffer.readBoolean(),
+                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
+                buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
+            return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT),
+                buffer.readVarInt());
+        }
+    }
+
+    public record AbilityIntent(KineticAbility ability) implements CustomPacketPayload {
+        public static final Type<AbilityIntent> TYPE = new Type<>(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "ability_intent"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, AbilityIntent> CODEC = StreamCodec.ofMember(
+            AbilityIntent::write, buffer -> new AbilityIntent(KineticAbility.byId(buffer.readUtf(32)).orElseThrow()));
+
+        @Override
+        public Type<AbilityIntent> type() {
+            return TYPE;
+        }
+
+        private void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(ability.id(), 32);
         }
     }
 }

@@ -1,20 +1,35 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
+import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
+import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public final class StepAssist {
-    private static volatile StepPolicy clientPolicy = StepPolicy.DISABLED;
+    private static volatile WorldMovementSettings clientSettings = WorldMovementSettings.DISABLED;
+    private static volatile int clientAbilities;
 
     private StepAssist() {}
 
     public static void accept(StepNetwork.Policy payload) {
-        clientPolicy = payload.value();
+        clientSettings = payload.value();
+        clientAbilities = payload.abilityMask();
     }
 
     public static void disconnect() {
-        clientPolicy = StepPolicy.DISABLED;
+        clientSettings = WorldMovementSettings.DISABLED;
+        clientAbilities = 0;
+    }
+
+    public static boolean clientAllowsAbility(int mask) {
+        return (clientAbilities & mask) != 0;
+    }
+
+    public static MomentumProfile momentumPolicy(Player player) {
+        return player instanceof ServerPlayer serverPlayer
+            ? StepServer.configuredSettings(serverPlayer.server).momentum()
+            : player.isLocalPlayer() ? clientSettings.momentum() : MomentumProfile.DEFAULT;
     }
 
     public static StepPolicy activePolicy(Player player) {
@@ -24,7 +39,7 @@ public final class StepAssist {
             return StepPolicy.DISABLED;
         }
         StepPolicy policy = player instanceof ServerPlayer serverPlayer
-            ? StepServer.policy(serverPlayer) : player.isLocalPlayer() ? clientPolicy : StepPolicy.DISABLED;
+            ? StepServer.policy(serverPlayer) : player.isLocalPlayer() ? clientSettings.stepping() : StepPolicy.DISABLED;
         return (!policy.sprinting() && player.isSprinting()) || (!policy.sneaking() && player.isShiftKeyDown())
             ? StepPolicy.DISABLED : policy;
     }

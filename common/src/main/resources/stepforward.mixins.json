@@ -7,13 +7,16 @@
     "AttributeInstanceMixin",
     "EntityMixin",
     "LivingEntityMixin",
+    "MomentumTravelMixin",
     "PlayerMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "StepTeleportMixin"
   ],
   "client": [
     "client.CameraMixin",
     "client.ClientPacketListenerMixin",
-    "client.LocalPlayerMixin"
+    "client.LocalPlayerMixin",
+    "client.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,36 @@
+package io.github.gwsheridan.stepforward.minecraft.equipment;
+
+import com.google.common.base.Suppliers;
+import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
+import java.util.function.Supplier;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+final class KineticBootsItem extends ArmorItem {
+    private static final ResourceLocation STEP_HEIGHT =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots_step_height");
+    private static final ResourceLocation FALL_RESISTANCE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "fall_resistance");
+
+    private final Supplier<ItemAttributeModifiers> kineticAttributes = Suppliers.memoize(() ->
+        super.getDefaultAttributeModifiers()
+            .withModifierAdded(Attributes.STEP_HEIGHT, new AttributeModifier(STEP_HEIGHT, 0.9,
+                AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET)
+            .withModifierAdded(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(FALL_RESISTANCE, 0.75,
+                AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET));
+
+    KineticBootsItem(Holder<ArmorMaterial> material) {
+        super(material, Type.BOOTS, new Properties().durability(Type.BOOTS.getDurability(21)));
+    }
+
+    @Override
+    public ItemAttributeModifiers getDefaultAttributeModifiers() {
+        return kineticAttributes.get();
+    }
+}

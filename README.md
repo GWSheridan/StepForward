@@ -11,6 +11,10 @@ policy, including the height limit, sprint and sneak behaviour, and whether
 players can choose their own movement mode. Use `/stepforward status` to see your
 current mode and effective height.
 
+Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
+Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
+and return energy earned by the player.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -33,5 +37,10 @@ and Minecraft development runs.
 
 On Windows, use `gradlew.bat build`. Loader JARs are written to
 `neoforge/build/libs`, `forge/build/libs`, and `fabric/build/libs`.
+
+Run the Survival playtest with `./gradlew -I gradle/first-spawn-test.gradle :neoforge:runClient`.
+Use `:forge:runClient` or `:fabric:runClient` for the other loaders. Add `-PtestMomentum`
+to enable Momentum in the test world or `-PtestAbilities -PtestEnergy` to test a
+paid dash and a Kinetic Core transfer.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).
