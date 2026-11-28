@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft.mixin;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
+import io.github.gwsheridan.stepforward.minecraft.HudSync;
 import io.github.gwsheridan.stepforward.minecraft.MovementAnalysis;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import io.github.gwsheridan.stepforward.movement.CameraStep;
@@ -30,6 +31,8 @@ abstract class PlayerMixin implements StepPlayer {
     private AbilityMovement.State stepforward$abilities;
     @Unique
     private KineticEnergy stepforward$energy;
+    @Unique
+    private HudSync stepforward$hud;
     @Unique
     private MovementAnalysis stepforward$analysis;
 
@@ -78,6 +81,14 @@ abstract class PlayerMixin implements StepPlayer {
     }
 
     @Override
+    public HudSync stepforward$hud() {
+        if (stepforward$hud == null) {
+            stepforward$hud = new HudSync();
+        }
+        return stepforward$hud;
+    }
+
+    @Override
     public MovementAnalysis stepforward$analysis() {
         if (stepforward$analysis == null) {
             stepforward$analysis = new MovementAnalysis();
@@ -102,6 +113,9 @@ abstract class PlayerMixin implements StepPlayer {
                 ? stepforward$energy().tick(player) : 0;
             if (stepforward$analysis != null && stepforward$analysis.recording()) {
                 stepforward$analysis.tick(player, generated);
+            }
+            if (player.server.getTickCount() % 5 == 0) {
+                stepforward$hud().publish(player, false);
             }
         }
     }

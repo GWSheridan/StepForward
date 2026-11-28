@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.forge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
@@ -22,8 +23,10 @@ final class StepForwardForgeClient {
     private StepForwardForgeClient() {}
 
     static void install(IEventBus events, SimpleChannel channel) {
-        events.addListener((RegisterKeyMappingsEvent event) ->
-            AbilityKeys.install(event::register, intent -> channel.send(intent, PacketDistributor.SERVER.noArg())));
+        events.addListener((RegisterKeyMappingsEvent event) -> {
+            AbilityKeys.install(event::register, intent -> channel.send(intent, PacketDistributor.SERVER.noArg()));
+            KineticHud.registerKey(event::register);
+        });
         events.addListener((FMLClientSetupEvent event) ->
             event.enqueueWork(() -> {
                 MenuScreens.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);

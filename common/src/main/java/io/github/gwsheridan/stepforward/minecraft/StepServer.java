@@ -88,6 +88,7 @@ public final class StepServer {
         send.accept(player, new StepNetwork.Policy(
             new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false),
             settings.abilities().mask(AbilityMovement.isSharedWorld(player))));
+        ((StepPlayer) player).stepforward$hud().publish(player, true);
     }
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher,

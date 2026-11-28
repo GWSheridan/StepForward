@@ -46,6 +46,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
+import io.github.gwsheridan.stepforward.minecraft.client.HudPlaytest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Final;
@@ -80,6 +81,7 @@ abstract class FirstSpawnClient {
     @Unique private AnalyserPlaytest stepforward$analyser;
     @Unique private CalibrationPlaytest stepforward$calibration;
     @Unique private AssemblyPlaytest stepforward$assembly;
+    @Unique private HudPlaytest stepforward$hud;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -117,6 +119,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$hud != null && player != null) {
+            stepforward$hud.tick(game, player);
+            return;
+        }
         if (stepforward$assembly != null && player != null) {
             stepforward$assembly.tick(game, player);
             return;
@@ -232,6 +238,8 @@ abstract class FirstSpawnClient {
                     stepforward$calibration = new CalibrationPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.assemblyTest")) {
                     stepforward$assembly = new AssemblyPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.hudTest")) {
+                    stepforward$hud = new HudPlaytest(game);
                 } else {
                     game.stop();
                 }
@@ -309,6 +317,8 @@ abstract class FirstSpawnClient {
                     stepforward$calibration = new CalibrationPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.assemblyTest")) {
                     stepforward$assembly = new AssemblyPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.hudTest")) {
+                    stepforward$hud = new HudPlaytest(game);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

@@ -89,6 +89,7 @@ public final class AbilityMovement {
         }
         impulse(player, allowed);
         state.readyAt[ability.ordinal()] = now + rule.cooldownTicks();
+        ((StepPlayer) player).stepforward$hud().publish(player, false);
         return true;
     }
 
@@ -176,6 +177,10 @@ public final class AbilityMovement {
         private long lastRequest = -2;
         private boolean airborneUse;
         private Active bound;
+
+        int cooldownTicks(KineticAbility ability, long now) {
+            return (int) Math.max(0L, readyAt[ability.ordinal()] - now);
+        }
     }
 
     private record Active(KineticAbility ability, Vec3 start, double rangeSquared, long expiresAt) {}

@@ -3,6 +3,7 @@ package io.github.gwsheridan.stepforward.fabric;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
@@ -23,7 +24,10 @@ public final class StepForwardFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(StepNetwork.Policy.TYPE,
             (policy, context) -> StepAssist.accept(policy));
+        ClientPlayNetworking.registerGlobalReceiver(StepNetwork.HudState.TYPE,
+            (state, context) -> StepAssist.acceptHud(state));
         AbilityKeys.install(KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
+        KineticHud.registerKey(KeyBindingHelper::registerKeyBinding);
         MenuScreens.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);
         MenuScreens.register(ChargerMenu.TYPE, ChargerScreen::new);
         MenuScreens.register(AnalyserMenu.TYPE, AnalyserScreen::new);

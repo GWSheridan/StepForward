@@ -48,6 +48,22 @@ class StepConfigTest {
     }
 
     @Test
+    void hudSettingsDefaultToHiddenAndRoundTripEveryPositionAndScale() throws IOException {
+        Path path = directory.resolve("config").resolve("stepforward-hud.properties");
+        assertEquals(HudPreferences.DEFAULT, StepConfig.hud(path));
+        assertFalse(StepConfig.hud(path).visible());
+        for (var anchor : HudPreferences.Anchor.values()) {
+            for (var scale : HudPreferences.Scale.values()) {
+                var expected = new HudPreferences(true, anchor, scale, true);
+                StepConfig.saveHud(path, expected);
+                assertEquals(expected, StepConfig.hud(path));
+            }
+        }
+        StepConfig.saveHud(path, HudPreferences.DEFAULT);
+        assertEquals(HudPreferences.DEFAULT, StepConfig.hud(path));
+    }
+
+    @Test
     void invalidPolicyIsRejected() throws IOException {
         Path server = directory.resolve("stepforward.properties");
         Files.writeString(server, "sprinting=maybe\n");

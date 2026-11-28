@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
+import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 public final class StepAssist {
     private static volatile WorldMovementSettings clientSettings = WorldMovementSettings.DISABLED;
     private static volatile int clientAbilities;
+    private static volatile StepNetwork.HudState clientHud;
 
     private StepAssist() {}
 
@@ -20,10 +22,23 @@ public final class StepAssist {
     public static void disconnect() {
         clientSettings = WorldMovementSettings.DISABLED;
         clientAbilities = 0;
+        clientHud = null;
     }
 
     public static boolean clientAllowsAbility(int mask) {
         return (clientAbilities & mask) != 0;
+    }
+
+    public static MovementMode clientMode() {
+        return clientSettings.stepping().mode();
+    }
+
+    public static StepNetwork.HudState clientHud() {
+        return clientHud;
+    }
+
+    public static void acceptHud(StepNetwork.HudState payload) {
+        clientHud = payload;
     }
 
     public static MomentumProfile momentumPolicy(Player player) {

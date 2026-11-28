@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.neoforge;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
+import io.github.gwsheridan.stepforward.minecraft.HudSync;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
@@ -81,9 +82,12 @@ public final class StepForwardNeoForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASSEMBLY));
             }
         });
+        HudSync.install(PacketDistributor::sendToPlayer);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(Integer.toString(StepNetwork.PROTOCOL))
             .playToClient(StepNetwork.Policy.TYPE, StepNetwork.Policy.CODEC,
                 (policy, context) -> StepAssist.accept(policy))
+            .playToClient(StepNetwork.HudState.TYPE, StepNetwork.HudState.CODEC,
+                (state, context) -> StepAssist.acceptHud(state))
             .playToServer(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC, (intent, context) -> {
                 if (context.player() instanceof ServerPlayer player) {
                     AbilityMovement.tryActivate(player, intent.ability());

@@ -26,9 +26,10 @@ abstract class FirstSpawnWorld {
         MinecraftServer server = (MinecraftServer) (Object) this;
         boolean analyser = Boolean.getBoolean("stepforward.analyserTest");
         boolean momentum = Boolean.getBoolean("stepforward.momentumTest") || analyser;
-        boolean abilities = Boolean.getBoolean("stepforward.abilityTest");
+        boolean hud = Boolean.getBoolean("stepforward.hudTest");
+        boolean abilities = Boolean.getBoolean("stepforward.abilityTest") || hud;
         boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest")
-            || Boolean.getBoolean("stepforward.chargerTest") || Boolean.getBoolean("stepforward.assemblyTest") || analyser;
+            || Boolean.getBoolean("stepforward.chargerTest") || Boolean.getBoolean("stepforward.assemblyTest") || analyser || hud;
         boolean disableWorkbench = Boolean.getBoolean("stepforward.disableWorkbench");
         if (momentum || abilities || energy || disableWorkbench) {
             var config = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
@@ -37,10 +38,13 @@ abstract class FirstSpawnWorld {
                     Files.writeString(config.resolve("stepforward-momentum.properties"), "momentum.enabled=true\n");
                 }
                 if (abilities) {
-                    Files.writeString(config.resolve("stepforward-abilities.properties"), "enabled=true\n");
+                    Files.writeString(config.resolve("stepforward-abilities.properties"),
+                        hud ? "enabled=true\nkinetic_dash.cooldown=100\n" : "enabled=true\n");
                 }
                 if (energy) {
-                    Files.writeString(config.resolve("stepforward-energy.properties"), "enabled=true\nemergency-reserve=2\n");
+                    String settings = "enabled=true\nemergency-reserve=2\n";
+                    Files.writeString(config.resolve("stepforward-energy.properties"),
+                        hud ? settings + "capacity=80\nenergy-per-block=0\n" : settings);
                 }
                 if (disableWorkbench) {
                     Files.writeString(config.resolve("stepforward-technology.properties"), "workbench.enabled=false\n");

@@ -18,6 +18,8 @@ public interface StepPlayer {
 
     KineticEnergy stepforward$energy();
 
+    HudSync stepforward$hud();
+
     MovementAnalysis stepforward$analysis();
 
     void stepforward$cancelAnalysis(ServerPlayer player);

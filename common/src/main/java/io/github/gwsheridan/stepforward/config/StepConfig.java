@@ -8,8 +8,11 @@ import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import java.util.Properties;
 
 public final class StepConfig {
@@ -54,6 +57,13 @@ public final class StepConfig {
         passive-regeneration-per-second=0.0
         death-retention=0.5
         """;
+    private static final String HUD_DEFAULTS = """
+        # Step Forward HUD preferences
+        visible=false
+        position=top-left
+        scale=100
+        reduced-motion=false
+        """;
 
     private StepConfig() {}
 
@@ -96,6 +106,35 @@ public final class StepConfig {
     public static Visual client(Path path) throws IOException {
         Properties properties = read(path, CLIENT_DEFAULTS);
         return new Visual(flag(properties, "smooth-camera", true), flag(properties, "reduced-motion", false));
+    }
+
+    public static HudPreferences hud(Path path) throws IOException {
+        Properties values = read(path, HUD_DEFAULTS);
+        var defaults = HudPreferences.DEFAULT;
+        var position = HudPreferences.Anchor.valueOf(values.getProperty("position", defaults.anchor().id())
+            .replace('-', '_').toUpperCase(Locale.ROOT));
+        var scale = HudPreferences.Scale.atPercent(Integer.parseInt(values.getProperty("scale", "100")));
+        return new HudPreferences(flag(values, "visible", defaults.visible()), position, scale,
+            flag(values, "reduced-motion", defaults.reducedMotion()));
+    }
+
+    public static void saveHud(Path path, HudPreferences settings) throws IOException {
+        Path target = path.toAbsolutePath();
+        Files.createDirectories(target.getParent());
+        Path temporary = Files.createTempFile(target.getParent(), "stepforward-hud-", ".tmp");
+        try {
+            String content = "# Step Forward HUD preferences\nvisible=" + settings.visible()
+                + "\nposition=" + settings.anchor().id() + "\nscale=" + settings.scale().percent()
+                + "\nreduced-motion=" + settings.reducedMotion() + "\n";
+            Files.writeString(temporary, content, StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     public static AbilitySettings abilities(Path path) throws IOException {

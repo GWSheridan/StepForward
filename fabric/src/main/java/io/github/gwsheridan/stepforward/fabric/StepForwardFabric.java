@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.fabric;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
+import io.github.gwsheridan.stepforward.minecraft.HudSync;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
@@ -73,6 +74,12 @@ public final class StepForwardFabric implements ModInitializer {
             }
         });
         PayloadTypeRegistry.playS2C().register(StepNetwork.Policy.TYPE, StepNetwork.Policy.CODEC);
+        PayloadTypeRegistry.playS2C().register(StepNetwork.HudState.TYPE, StepNetwork.HudState.CODEC);
+        HudSync.install((player, state) -> {
+            if (ServerPlayNetworking.canSend(player, StepNetwork.HudState.TYPE)) {
+                ServerPlayNetworking.send(player, state);
+            }
+        });
         PayloadTypeRegistry.playC2S().register(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StepNetwork.AbilityIntent.TYPE, (intent, context) ->
             AbilityMovement.tryActivate(context.player(), intent.ability()));

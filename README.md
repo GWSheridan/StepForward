@@ -38,6 +38,11 @@ The Ascendant Assembly Station makes an Ascendant Matrix and an Ascendant
 Chestplate from late-game materials. The chestplate provides armour and
 reduces movement ability costs by 25% in worlds with Kinetic Energy enabled.
 
+The optional Kinetic HUD displays your KE balance and capacity, movement mode,
+and active ability cooldowns. Press **F7** in a world to turn it on, choose a
+corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.
+Your HUD preferences are saved on the client.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -76,5 +81,7 @@ Use `-PtestCalibration` to test per-pair calibration and compare the
 Momentum Analyser reports for calibrated and full-bonus boots.
 Use `-PtestAssembly` to craft the station and chestplate through their
 real menus, then verify the worn chestplate.
+Use `-PtestHud` to check the displayed energy balance, a paid dash and its
+cooldown, and saving and applying the HUD display options.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

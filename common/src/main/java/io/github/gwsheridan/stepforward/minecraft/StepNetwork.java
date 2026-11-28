@@ -8,6 +8,8 @@ import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,9 +18,43 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 2;
+    public static final int PROTOCOL = 3;
+    private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
+
+    public record HudState(int energyUnits, int capacityUnits, List<Integer> cooldownTicks) implements CustomPacketPayload {
+        public static final Type<HudState> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "hud_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, HudState> CODEC =
+            StreamCodec.ofMember(HudState::write, HudState::read);
+
+        public HudState {
+            cooldownTicks = List.copyOf(cooldownTicks);
+        }
+
+        @Override
+        public Type<HudState> type() {
+            return TYPE;
+        }
+
+        private void write(FriendlyByteBuf buffer) {
+            buffer.writeVarInt(energyUnits);
+            buffer.writeVarInt(capacityUnits);
+            for (int ticks : cooldownTicks) {
+                buffer.writeVarInt(ticks);
+            }
+        }
+
+        private static HudState read(FriendlyByteBuf buffer) {
+            int energy = buffer.readVarInt();
+            int capacity = buffer.readVarInt();
+            List<Integer> cooldowns = new ArrayList<>(ABILITY_COUNT);
+            for (int index = 0; index < ABILITY_COUNT; index++) {
+                cooldowns.add(buffer.readVarInt());
+            }
+            return new HudState(energy, capacity, cooldowns);
+        }
+    }
 
     public record Policy(WorldMovementSettings value, int abilityMask) implements CustomPacketPayload {
         public static final Type<Policy> TYPE = new Type<>(

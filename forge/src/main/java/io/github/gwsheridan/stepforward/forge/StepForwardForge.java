@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.forge;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
+import io.github.gwsheridan.stepforward.minecraft.HudSync;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
@@ -99,7 +100,12 @@ public final class StepForwardForge {
                     AbilityMovement.tryActivate(context.getSender(), intent.ability());
                 }
             }).add();
+        CHANNEL.messageBuilder(StepNetwork.HudState.class, NetworkDirection.PLAY_TO_CLIENT)
+            .codec(StepNetwork.HudState.CODEC)
+            .consumerMainThread((state, context) -> StepAssist.acceptHud(state))
+            .add();
         CHANNEL.build();
+        HudSync.install((player, state) -> CHANNEL.send(state, PacketDistributor.PLAYER.with(player)));
         if (FMLEnvironment.dist == Dist.CLIENT) {
             StepForwardForgeClient.install(modBus, CHANNEL);
         }
