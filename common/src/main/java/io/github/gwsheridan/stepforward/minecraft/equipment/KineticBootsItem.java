@@ -2,14 +2,18 @@ package io.github.gwsheridan.stepforward.minecraft.equipment;
 
 import com.google.common.base.Suppliers;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 final class KineticBootsItem extends ArmorItem {
@@ -32,5 +36,16 @@ final class KineticBootsItem extends ArmorItem {
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers() {
         return kineticAttributes.get();
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        for (KineticUpgrade upgrade : KineticUpgrade.values()) {
+            if (upgrade.isInstalled(stack)) {
+                tooltip.add(Component.translatable("item.stepforward.module.installed",
+                    upgrade.displayName(), upgrade.description()));
+            }
+        }
     }
 }

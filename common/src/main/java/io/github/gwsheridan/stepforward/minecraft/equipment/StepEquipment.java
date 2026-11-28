@@ -11,13 +11,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public final class StepEquipment {
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
+    public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
 
@@ -38,5 +43,14 @@ public final class StepEquipment {
 
     public static Item core() {
         return new KineticCoreItem(new Item.Properties().stacksTo(1));
+    }
+
+    public static Block workbench() {
+        return new KineticWorkbenchBlock(BlockBehaviour.Properties.of()
+            .strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public static Item workbenchItem() {
+        return new BlockItem(BuiltInRegistries.BLOCK.get(WORKBENCH), new Item.Properties());
     }
 }

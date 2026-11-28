@@ -15,6 +15,13 @@ Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
 Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
 and return energy earned by the player.
 
+The Kinetic Workbench installs and removes three modules on Kinetic Boots.
+Step Height adds 0.25 blocks, Impact Absorption reduces fall damage by 20%, and
+Energy Efficiency reduces movement ability KE costs by 20%.
+The Workbench charges for installation only in worlds with Kinetic Energy
+enabled. Set `workbench.enabled=false` in the world's
+`serverconfig/stepforward-technology.properties` to disable the station.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -42,5 +49,8 @@ Run the Survival playtest with `./gradlew -I gradle/first-spawn-test.gradle :neo
 Use `:forge:runClient` or `:fabric:runClient` for the other loaders. Add `-PtestMomentum`
 to enable Momentum in the test world or `-PtestAbilities -PtestEnergy` to test a
 paid dash and a Kinetic Core transfer.
+Use `-PtestWorkbench` to test the recipes, menu transactions, and installed
+effects, or `-PdisableWorkbench` to verify first-spawn stepping with the
+station disabled.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

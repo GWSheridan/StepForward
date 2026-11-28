@@ -3,6 +3,7 @@ package io.github.gwsheridan.stepforward.minecraft.mixin.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
+import io.github.gwsheridan.stepforward.minecraft.WorkbenchPlaytest;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import java.util.Arrays;
@@ -60,6 +61,7 @@ abstract class FirstSpawnClient {
     @Unique private boolean stepforward$capturedApproach;
     @Unique private double stepforward$dashStart;
     @Unique private int stepforward$energyBeforeDash;
+    @Unique private WorkbenchPlaytest stepforward$workbench;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -91,6 +93,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$workbench != null && player != null) {
+            stepforward$workbench.tick(game, player);
+            return;
+        }
         if (player == null || game.screen != null || !player.onGround() && stepforward$stage == 0) {
             if (game.screen instanceof DisconnectedScreen || ++stepforward$worldWait > 1600) {
                 throw new IllegalStateException("The first-spawn world did not open");
@@ -117,8 +123,8 @@ abstract class FirstSpawnClient {
             player.setXRot(0.0F);
             stepforward$stage = 1;
             System.out.println("STEP_FORWARD_TEST first_spawn inventory_empty client_height=" + player.maxUpStep());
-            if (Boolean.getBoolean("stepforward.energyTest")) {
-                var server = game.getSingleplayerServer();
+            var server = game.getSingleplayerServer();
+            if (server != null) {
                 var playerId = player.getUUID();
                 server.submit(() -> {
                     StepPlayer serverPlayer = (StepPlayer) server.getPlayerList().getPlayer(playerId);
@@ -236,7 +242,9 @@ abstract class FirstSpawnClient {
                     server.submit(() -> stepforward$checkCore(server.getPlayerList().getPlayer(playerId))).join();
                     System.out.println("STEP_FORWARD_TEST PASS kinetic_core_transfer_conserves_energy");
                 }
-                if (Boolean.getBoolean("stepforward.abilityTest")) {
+                if (Boolean.getBoolean("stepforward.workbenchTest") || Boolean.getBoolean("stepforward.disableWorkbench")) {
+                    stepforward$workbench = new WorkbenchPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;
                     server.submit(() -> {

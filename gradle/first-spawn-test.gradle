@@ -28,6 +28,12 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testEnergy')) {
                 jvmArgs '-Dstepforward.energyTest=true'
             }
+            if (rootProject.hasProperty('testWorkbench')) {
+                jvmArgs '-Dstepforward.workbenchTest=true'
+            }
+            if (rootProject.hasProperty('disableWorkbench')) {
+                jvmArgs '-Dstepforward.disableWorkbench=true'
+            }
             if (rootProject.hasProperty('testDedicated')) {
                 jvmArgs "-Dstepforward.testDedicated=${rootProject.property('testDedicated')}"
             }

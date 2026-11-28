@@ -1,0 +1,6 @@
+{
+  "parent": "stepforward:block/kinetic_workbench",
+  "textures": {
+    "north": "stepforward:block/kinetic_workbench/front_active"
+  }
+}

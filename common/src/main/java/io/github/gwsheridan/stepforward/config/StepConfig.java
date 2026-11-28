@@ -130,6 +130,11 @@ public final class StepConfig {
             decimal(properties, "death-retention", defaults.deathRetention()));
     }
 
+    public static boolean workbenchEnabled(Path path) throws IOException {
+        return flag(read(path, "# Kinetic technology policy for this world\nworkbench.enabled=true\n"),
+            "workbench.enabled", true);
+    }
+
     private static Properties read(Path path, String defaults) throws IOException {
         if (Files.notExists(path)) {
             Files.createDirectories(path.toAbsolutePath().getParent());

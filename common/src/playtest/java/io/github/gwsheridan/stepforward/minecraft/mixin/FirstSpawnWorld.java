@@ -26,8 +26,9 @@ abstract class FirstSpawnWorld {
         MinecraftServer server = (MinecraftServer) (Object) this;
         boolean momentum = Boolean.getBoolean("stepforward.momentumTest");
         boolean abilities = Boolean.getBoolean("stepforward.abilityTest");
-        boolean energy = Boolean.getBoolean("stepforward.energyTest");
-        if (momentum || abilities || energy) {
+        boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest");
+        boolean disableWorkbench = Boolean.getBoolean("stepforward.disableWorkbench");
+        if (momentum || abilities || energy || disableWorkbench) {
             var config = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
             try {
                 if (momentum) {
@@ -38,6 +39,9 @@ abstract class FirstSpawnWorld {
                 }
                 if (energy) {
                     Files.writeString(config.resolve("stepforward-energy.properties"), "enabled=true\nemergency-reserve=2\n");
+                }
+                if (disableWorkbench) {
+                    Files.writeString(config.resolve("stepforward-technology.properties"), "workbench.enabled=false\n");
                 }
             } catch (IOException exception) {
                 throw new IllegalStateException(exception);

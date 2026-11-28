@@ -65,7 +65,7 @@ public final class StepNetwork {
             MomentumProfile momentum = new MomentumProfile(buffer.readBoolean(),
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
-            return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT),
+            return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false),
                 buffer.readVarInt());
         }
     }

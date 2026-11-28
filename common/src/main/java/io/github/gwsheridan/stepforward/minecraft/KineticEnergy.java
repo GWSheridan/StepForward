@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import io.github.gwsheridan.stepforward.movement.EnergyStore;
 import io.github.gwsheridan.stepforward.movement.MovementEnergyWindow;
@@ -77,12 +78,18 @@ public final class KineticEnergy {
         if (!profile.enabled()) {
             return true;
         }
-        if (!store.pay(cost * EnergyProfile.UNITS_PER_KE, emergency, profile)) {
+        int unitsPerKe = KineticUpgrade.ENERGY_EFFICIENCY.isInstalled(player.getItemBySlot(EquipmentSlot.FEET))
+            ? EnergyProfile.UNITS_PER_KE * 4 / 5 : EnergyProfile.UNITS_PER_KE;
+        if (!store.pay(cost * unitsPerKe, emergency, profile)) {
             return false;
         }
         suppressUntil = Math.max(suppressUntil, (long) player.server.getTickCount() + duration + 10L);
         resetMovement();
         return true;
+    }
+
+    public boolean payInstallation(int cost, EnergyProfile profile) {
+        return !profile.enabled() || store.pay(cost * EnergyProfile.UNITS_PER_KE, false, profile);
     }
 
     public int transferOut(int requested, EnergyProfile profile) {

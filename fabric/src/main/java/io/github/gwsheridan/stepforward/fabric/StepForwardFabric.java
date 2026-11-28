@@ -4,6 +4,8 @@ import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -22,10 +24,22 @@ public final class StepForwardFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MATERIAL, StepEquipment.material());
+        Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
+        Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
+        var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());
+        for (var upgrade : KineticUpgrade.values()) {
+            Registry.register(BuiltInRegistries.ITEM, upgrade.itemId(), upgrade.createModule());
+        }
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> entries.accept(boots));
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(core));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(workbench));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
+            entries.accept(core);
+            for (var upgrade : KineticUpgrade.values()) {
+                entries.accept(BuiltInRegistries.ITEM.get(upgrade.itemId()));
+            }
+        });
         PayloadTypeRegistry.playS2C().register(StepNetwork.Policy.TYPE, StepNetwork.Policy.CODEC);
         PayloadTypeRegistry.playC2S().register(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StepNetwork.AbilityIntent.TYPE, (intent, context) ->

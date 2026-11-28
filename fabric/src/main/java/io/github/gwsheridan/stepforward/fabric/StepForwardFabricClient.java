@@ -3,9 +3,12 @@ package io.github.gwsheridan.stepforward.fabric;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.screens.MenuScreens;
 
 public final class StepForwardFabricClient implements ClientModInitializer {
     @Override
@@ -13,5 +16,6 @@ public final class StepForwardFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(StepNetwork.Policy.TYPE,
             (policy, context) -> StepAssist.accept(policy));
         AbilityKeys.install(KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
+        MenuScreens.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);
     }
 }

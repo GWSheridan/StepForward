@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CWC",
+    "DKD",
+    "DDD"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "W": {
+      "item": "minecraft:crafting_table"
+    },
+    "D": {
+      "item": "minecraft:polished_deepslate"
+    },
+    "K": {
+      "item": "stepforward:kinetic_core"
+    }
+  },
+  "result": {
+    "id": "stepforward:kinetic_workbench",
+    "count": 1
+  }
+}

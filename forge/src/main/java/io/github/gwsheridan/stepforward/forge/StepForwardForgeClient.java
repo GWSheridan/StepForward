@@ -1,8 +1,12 @@
 package io.github.gwsheridan.stepforward.forge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
 
@@ -12,5 +16,7 @@ final class StepForwardForgeClient {
     static void install(IEventBus events, SimpleChannel channel) {
         events.addListener((RegisterKeyMappingsEvent event) ->
             AbilityKeys.install(event::register, intent -> channel.send(intent, PacketDistributor.SERVER.noArg())));
+        events.addListener((FMLClientSetupEvent event) ->
+            event.enqueueWork(() -> MenuScreens.register(WorkbenchMenu.TYPE, WorkbenchScreen::new)));
     }
 }

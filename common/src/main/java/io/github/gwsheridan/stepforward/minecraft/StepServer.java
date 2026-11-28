@@ -41,6 +41,7 @@ public final class StepServer {
         MomentumProfile momentum;
         AbilitySettings abilities;
         EnergyProfile energy;
+        boolean workbenchEnabled;
         try {
             stepping = StepConfig.server(configPath(server, "stepforward.properties"));
         } catch (IOException | IllegalArgumentException exception) {
@@ -65,7 +66,13 @@ public final class StepServer {
             energy = EnergyProfile.DEFAULT;
             LOGGER.error("Kinetic Energy settings could not load. Energy stays disabled until settings are reloaded.", exception);
         }
-        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy));
+        try {
+            workbenchEnabled = StepConfig.workbenchEnabled(configPath(server, "stepforward-technology.properties"));
+        } catch (IOException | IllegalArgumentException exception) {
+            workbenchEnabled = false;
+            LOGGER.error("Kinetic technology settings could not load. The Workbench stays disabled until settings are reloaded.", exception);
+        }
+        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy, workbenchEnabled));
     }
 
     public static void stop(MinecraftServer server) {
@@ -79,7 +86,7 @@ public final class StepServer {
     public static void sync(ServerPlayer player, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
         var settings = configuredSettings(player.server);
         send.accept(player, new StepNetwork.Policy(
-            new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT),
+            new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false),
             settings.abilities().mask(AbilityMovement.isSharedWorld(player))));
     }
 
@@ -171,7 +178,8 @@ public final class StepServer {
                 StepConfig.server(configPath(server, "stepforward.properties")),
                 StepConfig.momentum(configPath(server, "stepforward-momentum.properties")),
                 StepConfig.abilities(configPath(server, "stepforward-abilities.properties")),
-                StepConfig.energy(configPath(server, "stepforward-energy.properties"))));
+                StepConfig.energy(configPath(server, "stepforward-energy.properties")),
+                StepConfig.workbenchEnabled(configPath(server, "stepforward-technology.properties"))));
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;

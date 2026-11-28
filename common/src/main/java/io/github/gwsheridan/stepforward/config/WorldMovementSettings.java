@@ -5,9 +5,9 @@ import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
 
 public record WorldMovementSettings(StepPolicy stepping, MomentumProfile momentum,
-                                    AbilitySettings abilities, EnergyProfile energy) {
+                                    AbilitySettings abilities, EnergyProfile energy, boolean workbenchEnabled) {
     public static final WorldMovementSettings DEFAULT = new WorldMovementSettings(
-        StepPolicy.DEFAULT, MomentumProfile.DEFAULT, AbilitySettings.DISABLED, EnergyProfile.DEFAULT);
+        StepPolicy.DEFAULT, MomentumProfile.DEFAULT, AbilitySettings.DISABLED, EnergyProfile.DEFAULT, true);
     public static final WorldMovementSettings DISABLED = new WorldMovementSettings(
-        StepPolicy.DISABLED, MomentumProfile.DEFAULT, AbilitySettings.DISABLED, EnergyProfile.DEFAULT);
+        StepPolicy.DISABLED, MomentumProfile.DEFAULT, AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false);
 }

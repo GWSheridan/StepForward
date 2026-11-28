@@ -5,6 +5,8 @@ import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,8 +30,14 @@ public final class StepForwardNeoForge {
     public StepForwardNeoForge(IEventBus modBus, Dist distribution) {
         modBus.addListener((RegisterEvent event) -> {
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.MATERIAL.location(), StepEquipment::material);
+            event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
+            event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
+            event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);
+            for (var upgrade : KineticUpgrade.values()) {
+                event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
+            }
         });
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
@@ -37,6 +45,12 @@ public final class StepForwardNeoForge {
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CORE));
+                for (var upgrade : KineticUpgrade.values()) {
+                    event.accept(BuiltInRegistries.ITEM.get(upgrade.itemId()));
+                }
+            }
+            if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.WORKBENCH));
             }
         });
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(Integer.toString(StepNetwork.PROTOCOL))
