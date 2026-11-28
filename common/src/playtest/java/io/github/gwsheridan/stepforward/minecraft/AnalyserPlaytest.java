@@ -116,10 +116,9 @@ public final class AnalyserPlaytest {
                 if (game.screen != null) {
                     return;
                 }
-                if (++elapsed == 1) {
-                    player.setYRot(0.0F);
-                    player.setXRot(0.0F);
-                }
+                ++elapsed;
+                player.setYRot(0.0F);
+                player.setXRot(0.0F);
                 game.options.keyUp.setDown(elapsed <= 40);
                 if (elapsed == 18 && integrated) {
                     server(game, player, p -> require(
@@ -136,14 +135,16 @@ public final class AnalyserPlaytest {
                                 "Movement KE incorrectly included a separate energy transfer: " + report + " balance " + energy(p).units());
                             p.connection.teleport(0.5, -60.0, -12.5, 0.0F, 0.0F);
                         });
-                    } else {
-                        player.setYRot(180.0F);
                     }
                     stage = Stage.RETURN;
                 }
             }
             case RETURN -> {
-                if (player.getZ() > position.getZ() + 0.85 && !integrated) {
+                if (!integrated && !ready(player)) {
+                    double dx = 0.5 - player.getX();
+                    double dz = position.getZ() + 0.5 - player.getZ();
+                    player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+                    player.setXRot(0.0F);
                     game.options.keyUp.setDown(true);
                     return;
                 }
