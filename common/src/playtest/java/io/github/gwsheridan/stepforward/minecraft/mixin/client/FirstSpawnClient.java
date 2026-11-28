@@ -3,10 +3,14 @@ package io.github.gwsheridan.stepforward.minecraft.mixin.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
+import io.github.gwsheridan.stepforward.minecraft.ChargerMultiplayerPlaytest;
+import io.github.gwsheridan.stepforward.minecraft.ChargerPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.WorkbenchPlaytest;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import java.util.Arrays;
+import java.util.Optional;
+import net.minecraft.client.User;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
@@ -19,6 +23,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +45,10 @@ import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -49,6 +57,8 @@ import org.lwjgl.glfw.GLFW;
 
 @Mixin(Minecraft.class)
 abstract class FirstSpawnClient {
+    @Shadow @Final @Mutable private User user;
+
     @Unique private boolean stepforward$created;
     @Unique private int stepforward$elapsed;
     @Unique private double stepforward$floor;
@@ -62,6 +72,8 @@ abstract class FirstSpawnClient {
     @Unique private double stepforward$dashStart;
     @Unique private int stepforward$energyBeforeDash;
     @Unique private WorkbenchPlaytest stepforward$workbench;
+    @Unique private ChargerPlaytest stepforward$charger;
+    @Unique private ChargerMultiplayerPlaytest stepforward$chargerMultiplayer;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -69,6 +81,7 @@ abstract class FirstSpawnClient {
             return;
         }
         Minecraft game = (Minecraft) (Object) this;
+        String chargerRole = System.getProperty("stepforward.chargerRole", "");
         if (!stepforward$created) {
             if (!game.isGameLoadFinished() || game.getOverlay() != null) {
                 return;
@@ -79,6 +92,11 @@ abstract class FirstSpawnClient {
             game.options.simulationDistance().set(5);
             String dedicated = System.getProperty("stepforward.testDedicated", "");
             if (!dedicated.isEmpty()) {
+                if (!chargerRole.isEmpty()) {
+                    String name = chargerRole.equals("sender") ? "SFSender" : "SFReceiver";
+                    user = new User(name, UUIDUtil.createOfflinePlayerUUID(name), "", Optional.empty(), Optional.empty(),
+                        User.Type.LEGACY);
+                }
                 ConnectScreen.startConnecting(game.screen, game, ServerAddress.parseString(dedicated),
                     new ServerData("Step Forward playtest", dedicated, ServerData.Type.OTHER), false, null);
                 return;
@@ -93,6 +111,17 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (player != null && (stepforward$chargerMultiplayer != null || chargerRole.equals("reload"))) {
+            if (stepforward$chargerMultiplayer == null) {
+                stepforward$chargerMultiplayer = new ChargerMultiplayerPlaytest(chargerRole);
+            }
+            stepforward$chargerMultiplayer.tick(game, player);
+            return;
+        }
+        if (stepforward$charger != null && player != null) {
+            stepforward$charger.tick(game, player);
+            return;
+        }
         if (stepforward$workbench != null && player != null) {
             stepforward$workbench.tick(game, player);
             return;
@@ -177,7 +206,11 @@ abstract class FirstSpawnClient {
                     throw new IllegalStateException("The dedicated server did not accept the full-block step");
                 }
                 System.out.println("STEP_FORWARD_TEST PASS dedicated_first_spawn position=" + player.position());
-                game.stop();
+                if (!chargerRole.isEmpty()) {
+                    stepforward$chargerMultiplayer = new ChargerMultiplayerPlaytest(chargerRole);
+                } else {
+                    game.stop();
+                }
             }
             return;
         }
@@ -244,6 +277,8 @@ abstract class FirstSpawnClient {
                 }
                 if (Boolean.getBoolean("stepforward.workbenchTest") || Boolean.getBoolean("stepforward.disableWorkbench")) {
                     stepforward$workbench = new WorkbenchPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.chargerTest")) {
+                    stepforward$charger = new ChargerPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

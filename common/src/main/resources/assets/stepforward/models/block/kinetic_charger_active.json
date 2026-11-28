@@ -1,0 +1,6 @@
+{
+  "parent": "stepforward:block/kinetic_charger",
+  "textures": {
+    "north": "stepforward:block/kinetic_charger/front_active"
+  }
+}

@@ -23,6 +23,7 @@ public final class StepEquipment {
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
+    public static final ResourceLocation CHARGER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_charger");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
 
@@ -52,5 +53,14 @@ public final class StepEquipment {
 
     public static Item workbenchItem() {
         return new BlockItem(BuiltInRegistries.BLOCK.get(WORKBENCH), new Item.Properties());
+    }
+
+    public static Block charger() {
+        return new KineticChargerBlock(BlockBehaviour.Properties.of()
+            .strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public static Item chargerItem() {
+        return new BlockItem(BuiltInRegistries.BLOCK.get(CHARGER), new Item.Properties());
     }
 }

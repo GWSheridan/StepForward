@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
 final class KineticCoreItem extends Item {
-    private static final int CAPACITY = 50 * EnergyProfile.UNITS_PER_KE;
+    static final int CAPACITY = 50 * EnergyProfile.UNITS_PER_KE;
     private static final int MAXIMUM_TRANSFER = 10 * EnergyProfile.UNITS_PER_KE;
     private static final String STORED_ENERGY = "stepforward_energy_milli";
 
@@ -36,22 +36,21 @@ final class KineticCoreItem extends Item {
         if (!policy.enabled()) {
             return InteractionResultHolder.fail(stack);
         }
-        int stored = charge(stack);
         var energy = ((StepPlayer) player).stepforward$energy();
         int transferred;
         boolean charging = player.isShiftKeyDown();
         if (charging) {
-            transferred = energy.transferOut(Math.min(MAXIMUM_TRANSFER, CAPACITY - stored), policy);
-            stored += transferred;
+            transferred = chargeFromPlayer(stack, energy, policy, MAXIMUM_TRANSFER);
         } else {
+            int stored = charge(stack);
             transferred = energy.transferIn(Math.min(MAXIMUM_TRANSFER, stored), policy);
-            stored -= transferred;
+            if (transferred > 0) {
+                setCharge(stack, stored - transferred);
+            }
         }
         if (transferred == 0) {
             return InteractionResultHolder.fail(stack);
         }
-        int balance = stored;
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(STORED_ENERGY, balance));
         player.getCooldowns().addCooldown(this, 5);
         player.displayClientMessage(Component.translatable(charging ? "item.stepforward.kinetic_core.charged"
             : "item.stepforward.kinetic_core.discharged", format(transferred)), true);
@@ -80,12 +79,28 @@ final class KineticCoreItem extends Item {
         tooltip.add(Component.translatable("item.stepforward.kinetic_core.controls"));
     }
 
-    private static int charge(ItemStack stack) {
+    static int chargeFromPlayer(ItemStack stack, KineticEnergy energy, EnergyProfile policy, int limit) {
+        if (!policy.enabled()) {
+            return 0;
+        }
+        int stored = charge(stack);
+        int transferred = energy.transferOut(Math.min(limit, CAPACITY - stored), policy);
+        if (transferred > 0) {
+            setCharge(stack, stored + transferred);
+        }
+        return transferred;
+    }
+
+    static int charge(ItemStack stack) {
         int stored = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(STORED_ENERGY);
         return Math.clamp(stored, 0, CAPACITY);
     }
 
-    private static String format(int units) {
+    private static void setCharge(ItemStack stack, int units) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(STORED_ENERGY, units));
+    }
+
+    static String format(int units) {
         return String.format(Locale.ROOT, "%.2f", units / (double) EnergyProfile.UNITS_PER_KE);
     }
 }

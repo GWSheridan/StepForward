@@ -31,6 +31,13 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testWorkbench')) {
                 jvmArgs '-Dstepforward.workbenchTest=true'
             }
+            if (rootProject.hasProperty('testCharger')) {
+                jvmArgs '-Dstepforward.chargerTest=true'
+            }
+            if (rootProject.hasProperty('chargerRole')) {
+                jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"
+                jvmArgs "-Dstepforward.chargerSignals=${rootProject.property('chargerSignals')}"
+            }
             if (rootProject.hasProperty('disableWorkbench')) {
                 jvmArgs '-Dstepforward.disableWorkbench=true'
             }

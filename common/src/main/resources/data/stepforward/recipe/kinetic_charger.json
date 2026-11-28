@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CRC",
+    "DAD",
+    "DDD"
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "R": { "item": "minecraft:redstone_block" },
+    "D": { "item": "minecraft:polished_deepslate" },
+    "A": { "item": "minecraft:amethyst_shard" }
+  },
+  "result": { "id": "stepforward:kinetic_charger", "count": 1 }
+}

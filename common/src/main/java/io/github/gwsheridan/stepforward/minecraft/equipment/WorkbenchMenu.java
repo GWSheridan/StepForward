@@ -161,8 +161,9 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
 
     private void pulse() {
         access.execute((level, position) -> {
-            if (level.getBlockState(position).getBlock() instanceof KineticWorkbenchBlock workbench) {
-                workbench.pulse(level, position);
+            var state = level.getBlockState(position);
+            if (state.getBlock() instanceof KineticWorkbenchBlock workbench) {
+                workbench.pulse(level, position, state);
             }
         });
     }

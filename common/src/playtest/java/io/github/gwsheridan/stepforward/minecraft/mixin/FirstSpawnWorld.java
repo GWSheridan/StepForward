@@ -26,7 +26,8 @@ abstract class FirstSpawnWorld {
         MinecraftServer server = (MinecraftServer) (Object) this;
         boolean momentum = Boolean.getBoolean("stepforward.momentumTest");
         boolean abilities = Boolean.getBoolean("stepforward.abilityTest");
-        boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest");
+        boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest")
+            || Boolean.getBoolean("stepforward.chargerTest");
         boolean disableWorkbench = Boolean.getBoolean("stepforward.disableWorkbench");
         if (momentum || abilities || energy || disableWorkbench) {
             var config = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");

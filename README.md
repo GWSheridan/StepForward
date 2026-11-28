@@ -22,6 +22,10 @@ The Workbench charges for installation only in worlds with Kinetic Energy
 enabled. Set `workbench.enabled=false` in the world's
 `serverconfig/stepforward-technology.properties` to disable the station.
 
+The Kinetic Charger transfers your available KE into a Kinetic Core, up to
+the core's 50 KE capacity. It preserves your emergency reserve and stores
+the charge on the core so you can carry or trade it.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -52,5 +56,7 @@ paid dash and a Kinetic Core transfer.
 Use `-PtestWorkbench` to test the recipes, menu transactions, and installed
 effects, or `-PdisableWorkbench` to verify first-spawn stepping with the
 station disabled.
+Use `-PtestCharger` to test the Charger recipe, reserve protection, charge
+capacity, and saving the charged core.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

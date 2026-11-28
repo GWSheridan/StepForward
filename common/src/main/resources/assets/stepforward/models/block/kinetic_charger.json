@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "stepforward:block/kinetic_charger/bottom",
+    "up": "stepforward:block/kinetic_charger/top",
+    "north": "stepforward:block/kinetic_charger/front",
+    "south": "stepforward:block/kinetic_charger/side",
+    "west": "stepforward:block/kinetic_charger/side",
+    "east": "stepforward:block/kinetic_charger/side",
+    "particle": "stepforward:block/kinetic_charger/side"
+  }
+}
