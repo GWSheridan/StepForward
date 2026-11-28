@@ -27,6 +27,11 @@ public record EnergyProfile(
         return capacity * UNITS_PER_KE;
     }
 
+    public EnergyProfile withEnabled(boolean enabled) {
+        return this.enabled == enabled ? this : new EnergyProfile(enabled, allowUnequipped, capacity, emergencyReserve,
+            perBlock, generationLimit, passiveRegeneration, deathRetention);
+    }
+
     public int reserveUnits() {
         return emergencyReserve * UNITS_PER_KE;
     }

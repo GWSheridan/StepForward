@@ -49,6 +49,7 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.client.HudPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.client.CuePlaytest;
 import io.github.gwsheridan.stepforward.minecraft.ModpackPlaytest;
+import io.github.gwsheridan.stepforward.minecraft.PresetPlaytest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Final;
@@ -87,6 +88,7 @@ abstract class FirstSpawnClient {
     @Unique private CuePlaytest stepforward$effects;
     @Unique private boolean stepforward$effectsReady;
     @Unique private ModpackPlaytest stepforward$modpack;
+    @Unique private PresetPlaytest stepforward$presets;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -127,6 +129,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$presets != null && player != null) {
+            stepforward$presets.tick(game, player);
+            return;
+        }
         if (stepforward$modpack != null && player != null) {
             stepforward$modpack.tick(game, player);
             return;
@@ -181,6 +187,8 @@ abstract class FirstSpawnClient {
             return;
         }
         game.options.keyJump.setDown(false);
+        player.setYRot(0.0F);
+        player.setXRot(0.0F);
         if (stepforward$stage == 0) {
             if (!player.getInventory().isEmpty() || !StepAssist.activePolicy(player).enabled()
                 || player.isCreative() || player.getZ() >= 2.0 || Math.abs(player.getX() - 0.5) > 0.25) {
@@ -188,10 +196,11 @@ abstract class FirstSpawnClient {
                     + player.position() + " " + StepAssist.activePolicy(player));
             }
             stepforward$floor = player.getY();
-            player.setYRot(0.0F);
-            player.setXRot(0.0F);
             stepforward$stage = 1;
             System.out.println("STEP_FORWARD_TEST first_spawn inventory_empty client_height=" + player.maxUpStep());
+            if (Boolean.getBoolean("stepforward.technologySpawnTest")) {
+                PresetPlaytest.checkTechnologySpawn(player);
+            }
             var server = game.getSingleplayerServer();
             if (server != null) {
                 var playerId = player.getUUID();
@@ -260,6 +269,8 @@ abstract class FirstSpawnClient {
                     stepforward$effectsReady = true;
                 } else if (Boolean.getBoolean("stepforward.modpackTest")) {
                     stepforward$modpack = new ModpackPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.presetTest")) {
+                    stepforward$presets = new PresetPlaytest();
                 } else {
                     game.stop();
                 }
@@ -343,6 +354,8 @@ abstract class FirstSpawnClient {
                     stepforward$effectsReady = true;
                 } else if (Boolean.getBoolean("stepforward.modpackTest")) {
                     stepforward$modpack = new ModpackPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.presetTest")) {
+                    stepforward$presets = new PresetPlaytest();
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

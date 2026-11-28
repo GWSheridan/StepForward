@@ -53,6 +53,12 @@ gradle.projectsEvaluated {
                 jvmArgs '-Dstepforward.modpackTest=true'
                 jvmArgs "-Dstepforward.modpackFixture=${rootProject.file('common/src/playtest/resources/modpack')}"
             }
+            if (rootProject.hasProperty('testPresets')) {
+                jvmArgs '-Dstepforward.presetTest=true'
+            }
+            if (rootProject.hasProperty('testTechnologySpawn')) {
+                jvmArgs '-Dstepforward.technologySpawnTest=true'
+            }
             if (rootProject.hasProperty('chargerRole')) {
                 jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"
                 jvmArgs "-Dstepforward.chargerSignals=${rootProject.property('chargerSignals')}"

@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
+import io.github.gwsheridan.stepforward.config.StepConfig;
+import io.github.gwsheridan.stepforward.config.WorldPreset;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,9 +33,13 @@ abstract class FirstSpawnWorld {
         boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest")
             || Boolean.getBoolean("stepforward.chargerTest") || Boolean.getBoolean("stepforward.assemblyTest") || analyser || hud;
         boolean disableWorkbench = Boolean.getBoolean("stepforward.disableWorkbench");
-        if (momentum || abilities || energy || disableWorkbench) {
+        boolean technologySpawn = Boolean.getBoolean("stepforward.technologySpawnTest");
+        if (momentum || abilities || energy || disableWorkbench || technologySpawn) {
             var config = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
             try {
+                if (technologySpawn) {
+                    StepConfig.savePreset(config.resolve(StepConfig.PRESET_FILE), WorldPreset.TECHNOLOGY);
+                }
                 if (momentum) {
                     Files.writeString(config.resolve("stepforward-momentum.properties"), "momentum.enabled=true\n");
                 }
@@ -55,6 +61,9 @@ abstract class FirstSpawnWorld {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "stepforward reload");
             if (momentum && !StepServer.configuredSettings(server).momentum().enabled()) {
                 throw new IllegalStateException("Momentum policy did not take effect");
+            }
+            if (technologySpawn && !StepServer.configuredSettings(server).energy().enabled()) {
+                throw new IllegalStateException("The Technology preset did not enable Kinetic Energy");
             }
         }
         ServerLevel level = server.overworld();

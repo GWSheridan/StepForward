@@ -38,6 +38,24 @@ Installation cost is a whole number from 0 to 10,000 KE and is charged when the 
 
 ## Server feature settings
 
+### World presets
+
+Use `/stepforward preset` to see the active preset. An operator can change it with `/stepforward preset <id>`. To set a preset before the world starts, put `preset=<id>` in `serverconfig/stepforward-preset.properties`. Run `/stepforward reload` if you edit the file while the server is running.
+
+| Preset ID | Movement | Kinetic Energy | Technology | Player mode selection |
+| --- | --- | --- | --- | --- |
+| `classic` | Classic step assist up to 1.0 block | Off | Off | Locked by default |
+| `vanilla-plus` | Adaptive step assist up to 1.25 blocks | Off | On | Allowed |
+| `technology` | Adaptive step assist up to 1.25 blocks | On | On | Allowed |
+
+New worlds use Vanilla Plus. Momentum and advanced abilities default to off in all three presets. Technology lets players earn KE through movement from an empty inventory.
+
+An uncommented setting in any gameplay configuration file overrides the preset. For example, `capacity=72` in `stepforward-energy.properties` keeps the capacity at 72 KE when a preset enables energy. Switching from Classic to Technology changes the energy default while keeping that capacity. If the file also contains `enabled=false`, energy stays off.
+
+Older worlds may already have active entries for every default. Comment out or remove any entry that should inherit from the selected preset. New worlds start with commented examples. Switching presets writes only the preset file and keeps the individual settings. A rejected switch leaves the previous preset and settings active.
+
+### Technology toggles
+
 Edit the world's `serverconfig/stepforward-technology.properties` and run `/stepforward reload` as an operator. The server checks the settings when a player opens a station or uses it.
 
 | Setting | What setting it to `false` disables |
@@ -51,4 +69,4 @@ Edit the world's `serverconfig/stepforward-technology.properties` and run `/step
 | `core.enabled` | Charging or discharging a Kinetic Core held in a hand. |
 | `equipment.enabled` | Kinetic gear's step-height, fall protection, and energy perks. |
 
-All entries default to `true`. The switches govern gameplay access and perks. Crafting recipes remain available to datapacks, and equipment keeps its ordinary armour attributes. Setting `technology.enabled=false` with the default movement settings gives players basic Step Assist from first spawn without the technology systems.
+Vanilla Plus and Technology default all entries to `true`. Classic defaults the master switch to `false`. The switches govern gameplay access and perks. Crafting recipes remain available to datapacks, and equipment keeps its ordinary armour attributes. Setting `technology.enabled=false` with the default movement settings gives players basic Step Assist from first spawn without the technology systems.

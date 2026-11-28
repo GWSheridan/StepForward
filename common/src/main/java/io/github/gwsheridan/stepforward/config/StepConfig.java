@@ -16,8 +16,11 @@ import java.nio.file.StandardCopyOption;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 public final class StepConfig {
+    public static final String PRESET_FILE = "stepforward-preset.properties";
+    private static final String PRESET_HEADER = "# World preset: classic, vanilla-plus, or technology\n";
     private static final String SERVER_DEFAULTS = """
         # Step Forward movement policy for this world
         mode=adaptive
@@ -69,9 +72,34 @@ public final class StepConfig {
 
     private StepConfig() {}
 
+    public static WorldPreset preset(Path path) throws IOException {
+        String id = read(path, presetProperties(WorldPreset.VANILLA_PLUS)).getProperty("preset", WorldPreset.VANILLA_PLUS.id());
+        return WorldPreset.byId(id).orElseThrow(() -> new IllegalArgumentException("Unknown world preset: " + id));
+    }
+
+    public static void savePreset(Path path, WorldPreset preset) throws IOException {
+        writeAtomically(path, presetProperties(preset));
+    }
+
+    private static String presetProperties(WorldPreset preset) {
+        return PRESET_HEADER + "preset=" + preset.id() + "\n";
+    }
+
+    public static WorldMovementSettings world(Path directory, WorldPreset preset) throws IOException {
+        return new WorldMovementSettings(
+            server(directory.resolve("stepforward.properties"), preset.stepping()),
+            momentum(directory.resolve("stepforward-momentum.properties")),
+            abilities(directory.resolve("stepforward-abilities.properties")),
+            energy(directory.resolve("stepforward-energy.properties"), preset.energy()),
+            technology(directory.resolve("stepforward-technology.properties"), preset.technologyEnabled()));
+    }
+
     public static StepPolicy server(Path path) throws IOException {
-        Properties properties = read(path, SERVER_DEFAULTS);
-        StepPolicy defaults = StepPolicy.DEFAULT;
+        return server(path, StepPolicy.DEFAULT);
+    }
+
+    public static StepPolicy server(Path path, StepPolicy defaults) throws IOException {
+        Properties properties = readOverrides(path, SERVER_DEFAULTS);
         MovementMode mode = MovementMode.byId(properties.getProperty("mode", defaults.mode().id()))
             .orElseThrow(() -> new IllegalArgumentException("Invalid mode"));
         AttributeMode attributeMode = AttributeMode.byId(
@@ -91,7 +119,7 @@ public final class StepConfig {
     }
 
     public static MomentumProfile momentum(Path path) throws IOException {
-        Properties properties = read(path, MOMENTUM_DEFAULTS);
+        Properties properties = readOverrides(path, MOMENTUM_DEFAULTS);
         MomentumProfile defaultsMomentum = MomentumProfile.DEFAULT;
         return new MomentumProfile(
             flag(properties, "momentum.enabled", defaultsMomentum.enabled()),
@@ -124,7 +152,7 @@ public final class StepConfig {
         String content = "# Step Forward HUD preferences\nvisible=" + settings.visible()
             + "\nposition=" + settings.anchor().id() + "\nscale=" + settings.scale().percent()
             + "\nreduced-motion=" + settings.reducedMotion() + "\n";
-        writePreferences(path, content);
+        writeAtomically(path, content);
     }
 
     public static EffectPreferences effects(Path path) throws IOException {
@@ -140,7 +168,7 @@ public final class StepConfig {
     }
 
     public static void saveEffects(Path path, EffectPreferences settings) throws IOException {
-        writePreferences(path, effectProperties(settings));
+        writeAtomically(path, effectProperties(settings));
     }
 
     private static String effectProperties(EffectPreferences settings) {
@@ -154,7 +182,7 @@ public final class StepConfig {
         return content.toString();
     }
 
-    private static void writePreferences(Path path, String content) throws IOException {
+    private static void writeAtomically(Path path, String content) throws IOException {
         Path target = path.toAbsolutePath();
         Files.createDirectories(target.getParent());
         Path temporary = Files.createTempFile(target.getParent(), "stepforward-", ".tmp");
@@ -185,13 +213,16 @@ public final class StepConfig {
                 .append(prefix).append("required-item=\n")
                 .append(prefix).append("energy-cost=").append(defaults.energyCost()).append('\n');
         }
-        Properties properties = read(path, template.toString());
+        Properties properties = readOverrides(path, template.toString());
         return new AbilitySettings(flag(properties, "enabled", false), properties);
     }
 
     public static EnergyProfile energy(Path path) throws IOException {
-        Properties properties = read(path, ENERGY_DEFAULTS);
-        EnergyProfile defaults = EnergyProfile.DEFAULT;
+        return energy(path, EnergyProfile.DEFAULT);
+    }
+
+    public static EnergyProfile energy(Path path, EnergyProfile defaults) throws IOException {
+        Properties properties = readOverrides(path, ENERGY_DEFAULTS);
         return new EnergyProfile(flag(properties, "enabled", defaults.enabled()),
             flag(properties, "allow-unequipped-generation", defaults.allowUnequipped()),
             Integer.parseInt(properties.getProperty("capacity", Integer.toString(defaults.capacity()))),
@@ -203,12 +234,16 @@ public final class StepConfig {
     }
 
     public static TechnologySettings technology(Path path) throws IOException {
+        return technology(path, true);
+    }
+
+    public static TechnologySettings technology(Path path, boolean defaultMasterEnabled) throws IOException {
         StringBuilder defaults = new StringBuilder("# Kinetic technology policy for this world\ntechnology.enabled=true\n");
         for (TechnologySettings.Feature feature : TechnologySettings.Feature.values()) {
             defaults.append(feature.property()).append("=true\n");
         }
-        Properties values = read(path, defaults.toString());
-        boolean masterEnabled = flag(values, "technology.enabled", true);
+        Properties values = readOverrides(path, defaults.toString());
+        boolean masterEnabled = flag(values, "technology.enabled", defaultMasterEnabled);
         int enabled = 0;
         for (TechnologySettings.Feature feature : TechnologySettings.Feature.values()) {
             if (flag(values, feature.property(), true) && masterEnabled) {
@@ -216,6 +251,12 @@ public final class StepConfig {
             }
         }
         return new TechnologySettings(enabled);
+    }
+
+    private static Properties readOverrides(Path path, String examples) throws IOException {
+        String template = examples.lines().map(line -> line.isBlank() || line.startsWith("#") ? line : "# " + line)
+            .collect(Collectors.joining("\n", "# Uncomment settings to override the world preset. Examples use Vanilla Plus.\n", "\n"));
+        return read(path, template);
     }
 
     private static Properties read(Path path, String defaults) throws IOException {

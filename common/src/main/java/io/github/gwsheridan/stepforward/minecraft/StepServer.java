@@ -8,6 +8,7 @@ import io.github.gwsheridan.stepforward.config.AbilitySettings;
 import io.github.gwsheridan.stepforward.config.StepConfig;
 import io.github.gwsheridan.stepforward.config.TechnologySettings;
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
+import io.github.gwsheridan.stepforward.config.WorldPreset;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.KineticAbility;
@@ -34,18 +35,26 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class StepServer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<MinecraftServer, WorldMovementSettings> POLICIES = new IdentityHashMap<>();
+    private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT);
+    private static final Map<MinecraftServer, ConfiguredWorld> POLICIES = new IdentityHashMap<>();
 
     private StepServer() {}
 
     public static void start(MinecraftServer server) {
+        WorldPreset preset;
+        try {
+            preset = StepConfig.preset(configPath(server, StepConfig.PRESET_FILE));
+        } catch (IOException | IllegalArgumentException exception) {
+            preset = WorldPreset.VANILLA_PLUS;
+            LOGGER.error("World preset could not load. Using Vanilla Plus defaults until settings are reloaded.", exception);
+        }
         StepPolicy stepping;
         MomentumProfile momentum;
         AbilitySettings abilities;
         EnergyProfile energy;
         TechnologySettings technology;
         try {
-            stepping = StepConfig.server(configPath(server, "stepforward.properties"));
+            stepping = StepConfig.server(configPath(server, "stepforward.properties"), preset.stepping());
         } catch (IOException | IllegalArgumentException exception) {
             stepping = StepPolicy.DISABLED;
             LOGGER.error("Step Assist policy could not load. It stays disabled until the policy is reloaded.", exception);
@@ -63,18 +72,18 @@ public final class StepServer {
             LOGGER.error("Movement ability settings could not load. Abilities stay disabled until settings are reloaded.", exception);
         }
         try {
-            energy = StepConfig.energy(configPath(server, "stepforward-energy.properties"));
+            energy = StepConfig.energy(configPath(server, "stepforward-energy.properties"), preset.energy());
         } catch (IOException | IllegalArgumentException exception) {
             energy = EnergyProfile.DEFAULT;
             LOGGER.error("Kinetic Energy settings could not load. Energy stays disabled until settings are reloaded.", exception);
         }
         try {
-            technology = StepConfig.technology(configPath(server, "stepforward-technology.properties"));
+            technology = StepConfig.technology(configPath(server, "stepforward-technology.properties"), preset.technologyEnabled());
         } catch (IOException | IllegalArgumentException exception) {
             technology = TechnologySettings.DISABLED;
             LOGGER.error("Kinetic technology settings could not load. Technology stays disabled until settings are reloaded.", exception);
         }
-        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy, technology));
+        POLICIES.put(server, new ConfiguredWorld(preset, new WorldMovementSettings(stepping, momentum, abilities, energy, technology)));
     }
 
     public static void stop(MinecraftServer server) {
@@ -145,6 +154,15 @@ public final class StepServer {
                     })
                     .executes(context -> changeMode(context.getSource(),
                         StringArgumentType.getString(context, "mode"), send))))
+            .then(literal("preset")
+                .executes(context -> reportPreset(context.getSource()))
+                .then(argument("preset", StringArgumentType.word()).requires(source -> source.hasPermission(2))
+                    .suggests((context, builder) -> {
+                        Arrays.stream(WorldPreset.values()).map(WorldPreset::id)
+                            .filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
+                        return builder.buildFuture();
+                    })
+                    .executes(context -> changePreset(context.getSource(), StringArgumentType.getString(context, "preset"), send))))
             .then(literal("reload").requires(source -> source.hasPermission(2))
                 .executes(context -> reload(context.getSource(), send))));
     }
@@ -178,23 +196,50 @@ public final class StepServer {
     private static int reload(CommandSourceStack source, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
         MinecraftServer server = source.getServer();
         try {
-            POLICIES.put(server, new WorldMovementSettings(
-                StepConfig.server(configPath(server, "stepforward.properties")),
-                StepConfig.momentum(configPath(server, "stepforward-momentum.properties")),
-                StepConfig.abilities(configPath(server, "stepforward-abilities.properties")),
-                StepConfig.energy(configPath(server, "stepforward-energy.properties")),
-                StepConfig.technology(configPath(server, "stepforward-technology.properties"))));
+            WorldPreset preset = StepConfig.preset(configPath(server, StepConfig.PRESET_FILE));
+            apply(server, preset, StepConfig.world(configDirectory(server), preset), send);
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
         }
-        server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
         source.sendSuccess(() -> Component.translatable("stepforward.command.reloaded"), true);
         return 1;
     }
 
+    private static int reportPreset(CommandSourceStack source) {
+        WorldPreset preset = POLICIES.getOrDefault(source.getServer(), DEFAULT).preset();
+        source.sendSuccess(() -> Component.translatable("stepforward.command.preset_current", preset.id()), false);
+        return 1;
+    }
+
+    private static int changePreset(CommandSourceStack source, String id, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
+        WorldPreset preset = WorldPreset.byId(id).orElse(null);
+        if (preset == null) {
+            source.sendFailure(Component.translatable("stepforward.command.preset_unknown", id));
+            return 0;
+        }
+        MinecraftServer server = source.getServer();
+        WorldMovementSettings settings;
+        try {
+            settings = StepConfig.world(configDirectory(server), preset);
+            StepConfig.savePreset(configPath(server, StepConfig.PRESET_FILE), preset);
+        } catch (IOException | IllegalArgumentException exception) {
+            source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
+            return 0;
+        }
+        apply(server, preset, settings, send);
+        source.sendSuccess(() -> Component.translatable("stepforward.command.preset_applied", preset.id()), true);
+        return 1;
+    }
+
+    private static void apply(MinecraftServer server, WorldPreset preset, WorldMovementSettings settings,
+                              BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
+        POLICIES.put(server, new ConfiguredWorld(preset, settings));
+        server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
+    }
+
     public static WorldMovementSettings configuredSettings(MinecraftServer server) {
-        return POLICIES.getOrDefault(server, WorldMovementSettings.DEFAULT);
+        return POLICIES.getOrDefault(server, DEFAULT).settings();
     }
 
     public static boolean technologyEnabled(Player player, TechnologySettings.Feature feature) {
@@ -202,6 +247,12 @@ public final class StepServer {
     }
 
     private static Path configPath(MinecraftServer server, String fileName) {
-        return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig").resolve(fileName);
+        return configDirectory(server).resolve(fileName);
     }
+
+    private static Path configDirectory(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
+    }
+
+    private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings) {}
 }
