@@ -3,6 +3,7 @@ package io.github.gwsheridan.stepforward.minecraft.mixin.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.AnalyserPlaytest;
+import io.github.gwsheridan.stepforward.minecraft.CalibrationPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.ChargerMultiplayerPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.ChargerPlaytest;
@@ -76,6 +77,7 @@ abstract class FirstSpawnClient {
     @Unique private ChargerPlaytest stepforward$charger;
     @Unique private ChargerMultiplayerPlaytest stepforward$chargerMultiplayer;
     @Unique private AnalyserPlaytest stepforward$analyser;
+    @Unique private CalibrationPlaytest stepforward$calibration;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -113,6 +115,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$calibration != null && player != null) {
+            stepforward$calibration.tick(game, player);
+            return;
+        }
         if (stepforward$analyser != null && player != null) {
             stepforward$analyser.tick(game, player);
             return;
@@ -216,6 +222,8 @@ abstract class FirstSpawnClient {
                     stepforward$chargerMultiplayer = new ChargerMultiplayerPlaytest(chargerRole);
                 } else if (Boolean.getBoolean("stepforward.analyserTest")) {
                     stepforward$analyser = new AnalyserPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.calibrationTest")) {
+                    stepforward$calibration = new CalibrationPlaytest(game, player);
                 } else {
                     game.stop();
                 }
@@ -289,6 +297,8 @@ abstract class FirstSpawnClient {
                     stepforward$charger = new ChargerPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.analyserTest")) {
                     stepforward$analyser = new AnalyserPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.calibrationTest")) {
+                    stepforward$calibration = new CalibrationPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

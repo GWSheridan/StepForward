@@ -30,6 +30,10 @@ The Momentum Analyser records a three-second movement sample. It reports
 average speed, directional momentum, KE generated, and effective step height
 with your current equipment.
 
+The Kinetic Calibration Station lets you set an installed Step Height
+module to any bonus from +0.00 to +0.25 blocks in 0.05-block steps. Each
+choice is saved on the pair of Kinetic Boots in the station.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -64,5 +68,7 @@ Use `-PtestCharger` to test the Charger recipe, reserve protection, charge
 capacity, and saving the charged core.
 Use `-PtestAnalyser` to test stationary and moving samples, KE accounting,
 teleport cancellation, and the effective step height with Kinetic Boots.
+Use `-PtestCalibration` to test per-pair calibration and compare the
+Momentum Analyser reports for calibrated and full-bonus boots.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

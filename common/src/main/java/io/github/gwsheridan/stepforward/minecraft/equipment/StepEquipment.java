@@ -25,6 +25,8 @@ public final class StepEquipment {
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
     public static final ResourceLocation CHARGER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_charger");
     public static final ResourceLocation ANALYSER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "momentum_analyser");
+    public static final ResourceLocation CALIBRATION =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_calibration_station");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
 
@@ -72,5 +74,14 @@ public final class StepEquipment {
 
     public static Item analyserItem() {
         return new BlockItem(BuiltInRegistries.BLOCK.get(ANALYSER), new Item.Properties());
+    }
+
+    public static Block calibration() {
+        return new CalibrationStationBlock(BlockBehaviour.Properties.of()
+            .strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public static Item calibrationItem() {
+        return new BlockItem(BuiltInRegistries.BLOCK.get(CALIBRATION), new Item.Properties());
     }
 }

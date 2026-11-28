@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CQC",
+    "DAD",
+    "DRD"
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "Q": { "item": "minecraft:quartz" },
+    "D": { "item": "minecraft:polished_deepslate" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "R": { "item": "minecraft:comparator" }
+  },
+  "result": { "id": "stepforward:kinetic_calibration_station", "count": 1 }
+}

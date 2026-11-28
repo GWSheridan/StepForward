@@ -1,0 +1,6 @@
+{
+  "parent": "stepforward:block/kinetic_calibration_station",
+  "textures": {
+    "north": "stepforward:block/kinetic_calibration_station/front_active"
+  }
+}

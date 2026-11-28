@@ -6,6 +6,7 @@ import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.fabricmc.api.ModInitializer;
@@ -32,11 +33,14 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.MENU, StepEquipment.CHARGER, ChargerMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.ANALYSER, StepEquipment.analyser());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.ANALYSER, AnalyserMenu.TYPE);
+        Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CALIBRATION, StepEquipment.calibration());
+        Registry.register(BuiltInRegistries.MENU, StepEquipment.CALIBRATION, CalibrationMenu.TYPE);
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
         var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());
         var charger = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHARGER, StepEquipment.chargerItem());
         var analyser = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ANALYSER, StepEquipment.analyserItem());
+        var calibration = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CALIBRATION, StepEquipment.calibrationItem());
         for (var upgrade : KineticUpgrade.values()) {
             Registry.register(BuiltInRegistries.ITEM, upgrade.itemId(), upgrade.createModule());
         }
@@ -45,6 +49,7 @@ public final class StepForwardFabric implements ModInitializer {
             entries.accept(workbench);
             entries.accept(charger);
             entries.accept(analyser);
+            entries.accept(calibration);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             entries.accept(core);

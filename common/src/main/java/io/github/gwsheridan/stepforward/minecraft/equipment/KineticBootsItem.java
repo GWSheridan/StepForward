@@ -43,8 +43,11 @@ final class KineticBootsItem extends ArmorItem {
         super.appendHoverText(stack, context, tooltip, flag);
         for (KineticUpgrade upgrade : KineticUpgrade.values()) {
             if (upgrade.isInstalled(stack)) {
-                tooltip.add(Component.translatable("item.stepforward.module.installed",
-                    upgrade.displayName(), upgrade.description()));
+                Component effect = upgrade == KineticUpgrade.STEP_HEIGHT
+                    ? Component.translatable("upgrade.stepforward.step_height.calibrated",
+                        KineticUpgrade.formatStepHeightBonus(KineticUpgrade.stepHeightBonus(stack)))
+                    : upgrade.description();
+                tooltip.add(Component.translatable("item.stepforward.module.installed", upgrade.displayName(), effect));
             }
         }
     }

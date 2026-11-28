@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "stepforward:block/kinetic_calibration_station/bottom",
+    "up": "stepforward:block/kinetic_calibration_station/top",
+    "north": "stepforward:block/kinetic_calibration_station/front",
+    "south": "stepforward:block/kinetic_calibration_station/side",
+    "west": "stepforward:block/kinetic_calibration_station/side",
+    "east": "stepforward:block/kinetic_calibration_station/side",
+    "particle": "stepforward:block/kinetic_calibration_station/side"
+  }
+}
