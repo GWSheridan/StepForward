@@ -1,8 +1,11 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.StepHeightAccess;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -18,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LivingEntityMixin implements StepHeightAccess {
     @Unique
     private StepAttributes stepforward$attributes;
+    @Unique
+    private boolean stepforward$gearSuppressed;
 
     @Override
     public StepAttributes stepforward$stepAttributes() {
@@ -37,6 +42,15 @@ abstract class LivingEntityMixin implements StepHeightAccess {
     @Unique
     private void stepforward$updateStepHeight() {
         if ((Object) this instanceof Player player && (player instanceof ServerPlayer || player.isLocalPlayer())) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                if (!StepServer.technologyEnabled(serverPlayer, Feature.EQUIPMENT)) {
+                    KineticGear.suppressBoots(serverPlayer);
+                    stepforward$gearSuppressed = true;
+                } else if (stepforward$gearSuppressed) {
+                    KineticGear.restoreBoots(serverPlayer);
+                    stepforward$gearSuppressed = false;
+                }
+            }
             if (stepforward$attributes == null) {
                 stepforward$attributes = new StepAttributes();
             }

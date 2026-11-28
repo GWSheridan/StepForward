@@ -92,4 +92,31 @@ class StepConfigTest {
         assertEquals(72, saved.sound(KineticCue.WORKBENCH).volume());
     }
 
+    @Test
+    void technologyRetainsLegacyWorkbenchSettingsAndSupportsIndependentToggles() throws IOException {
+        Path path = directory.resolve("stepforward-technology.properties");
+        assertEquals(TechnologySettings.DEFAULT, StepConfig.technology(path));
+        String legacy = "workbench.enabled=false\n";
+        Files.writeString(path, legacy);
+        var workbenchDisabled = StepConfig.technology(path);
+        assertEquals(legacy, Files.readString(path));
+        for (var feature : TechnologySettings.Feature.values()) {
+            assertEquals(feature != TechnologySettings.Feature.WORKBENCH, workbenchDisabled.enabled(feature));
+        }
+        for (var feature : TechnologySettings.Feature.values()) {
+            Files.writeString(path, feature.property() + "=false\n");
+            var settings = StepConfig.technology(path);
+            assertFalse(settings.enabled(feature));
+            assertEquals(TechnologySettings.Feature.values().length - 1, Integer.bitCount(settings.enabledMask()));
+        }
+    }
+
+    @Test
+    void masterTechnologySwitchOverridesIndividualFlagsWithStrictValidation() throws IOException {
+        Path path = directory.resolve("stepforward-technology.properties");
+        Files.writeString(path, "technology.enabled=false\nworkbench.enabled=true\nequipment.enabled=true\n");
+        assertEquals(TechnologySettings.DISABLED, StepConfig.technology(path));
+        Files.writeString(path, "technology.enabled=false\ncharger.enabled=maybe\n");
+        assertThrows(IllegalArgumentException.class, () -> StepConfig.technology(path));
+    }
 }

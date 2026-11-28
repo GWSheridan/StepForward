@@ -1,11 +1,13 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +21,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.phys.Vec3;
 
 public final class WorkbenchMenu extends AbstractContainerMenu {
@@ -85,6 +88,10 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         return availableKe.get();
     }
 
+    public WorkbenchUpgradeRecipe installationRecipe(KineticUpgrade upgrade) {
+        return upgrade.recipe(owner.level().getRecipeManager());
+    }
+
     public Component feedback() {
         return Component.translatable("workbench.stepforward.feedback." + MESSAGES[feedback.get()].key);
     }
@@ -106,11 +113,8 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (player instanceof ServerPlayer serverPlayer
-            && !StepServer.configuredSettings(serverPlayer.server).workbenchEnabled()) {
-            return false;
-        }
-        return stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.WORKBENCH));
+        return StepServer.technologyEnabled(player, Feature.WORKBENCH)
+            && stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.WORKBENCH));
     }
 
     @Override
@@ -138,9 +142,14 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         if (upgrade.isInstalled(boots)) {
             return reply(Feedback.ALREADY_INSTALLED);
         }
-        ItemStack upgraded = upgrade.change(boots, true);
+        var recipe = installationRecipe(upgrade);
+        var input = CraftingInput.of(2, 1, List.of(boots, module));
+        if (recipe == null || !recipe.matches(input, player.level())) {
+            return reply(Feedback.UPGRADE_DISABLED);
+        }
+        ItemStack upgraded = recipe.assemble(input, player.registryAccess());
         var energy = ((StepPlayer) player).stepforward$energy();
-        if (!energy.payInstallation(upgrade.installationCost(), KineticEnergy.policy(player))) {
+        if (!energy.payInstallation(recipe.installationKe(), KineticEnergy.policy(player))) {
             return reply(Feedback.LOW_ENERGY);
         }
         inputs.setItem(BOOTS, upgraded);
@@ -158,7 +167,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         if (!inputs.getItem(RETURNED).isEmpty()) {
             return reply(Feedback.CLEAR_RETURN);
         }
-        inputs.setItem(BOOTS, upgrade.change(boots, false));
+        inputs.setItem(BOOTS, upgrade.remove(boots));
         inputs.setItem(RETURNED, upgrade.moduleStack());
         pulse();
         return reply(Feedback.REMOVED);
@@ -220,7 +229,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
     private enum Feedback {
         READY("ready"), NEEDS_BOOTS("needs_boots"), NEEDS_MODULE("needs_module"), ALREADY_INSTALLED("already_installed"),
         LOW_ENERGY("low_energy"), INSTALLED("installed"), NOT_INSTALLED("not_installed"), CLEAR_RETURN("clear_return"),
-        REMOVED("removed");
+        REMOVED("removed"), UPGRADE_DISABLED("upgrade_disabled");
 
         private final String key;
 

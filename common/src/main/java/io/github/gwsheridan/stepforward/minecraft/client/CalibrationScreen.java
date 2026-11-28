@@ -16,8 +16,7 @@ public final class CalibrationScreen extends AbstractContainerScreen<Calibration
     private static final int TEXT_COLOR = 0xffe2f5fa;
     private static final int SECONDARY_COLOR = 0xffa5bcc7;
     private static final int VALUE_COLOR = 0xff76e2ed;
-    private static final int INCREMENT = KineticUpgrade.STEP_HEIGHT_INCREMENT;
-    private final Button[] choices = new Button[KineticUpgrade.MAX_STEP_HEIGHT_BONUS / INCREMENT + 1];
+    private final Button[] choices = new Button[KineticUpgrade.CALIBRATION_STEPS + 1];
 
     public CalibrationScreen(CalibrationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -29,9 +28,9 @@ public final class CalibrationScreen extends AbstractContainerScreen<Calibration
     protected void init() {
         super.init();
         for (int index = 0; index < choices.length; index++) {
-            int bonus = index * INCREMENT;
-            choices[index] = addRenderableWidget(Button.builder(Component.literal(KineticUpgrade.formatStepHeightBonus(bonus)),
-                button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, bonus))
+            int choice = index;
+            choices[index] = addRenderableWidget(Button.builder(Component.empty(),
+                button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, choiceBonus(choice)))
                 .bounds(leftPos + 17 + index * 34, topPos + 78, 32, 18).build());
         }
         containerTick();
@@ -41,8 +40,15 @@ public final class CalibrationScreen extends AbstractContainerScreen<Calibration
     protected void containerTick() {
         int saved = menu.stepHeightBonus();
         for (int index = 0; index < choices.length; index++) {
-            choices[index].active = saved >= 0 && index * INCREMENT != saved;
+            int bonus = choiceBonus(index);
+            choices[index].setMessage(Component.literal(KineticUpgrade.formatStepHeightBonus(bonus)));
+            choices[index].active = saved >= 0 && bonus != saved;
         }
+    }
+
+    private int choiceBonus(int index) {
+        int max = menu.maximumBonus();
+        return index * (max > 0 ? max : KineticUpgrade.MAX_STEP_HEIGHT_BONUS) / KineticUpgrade.CALIBRATION_STEPS;
     }
 
     @Override

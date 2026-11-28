@@ -51,10 +51,16 @@ public final class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu
     private void refreshButtons() {
         var boots = menu.getSlot(WorkbenchMenu.BOOTS).getItem();
         var upgrade = KineticUpgrade.fromModule(menu.getSlot(WorkbenchMenu.MODULE).getItem());
-        install.setMessage(upgrade == null || menu.availableKe() < 0
-            ? Component.translatable("workbench.stepforward.install")
-            : Component.translatable("workbench.stepforward.install_cost", upgrade.installationCost()));
-        install.active = KineticUpgrade.supports(boots) && upgrade != null && !upgrade.isInstalled(boots);
+        var recipe = upgrade == null ? null : menu.installationRecipe(upgrade);
+        boolean available = recipe != null && recipe.enabled();
+        if (upgrade != null && !available) {
+            install.setMessage(Component.translatable("workbench.stepforward.upgrade_unavailable"));
+        } else {
+            install.setMessage(recipe == null || menu.availableKe() < 0
+                ? Component.translatable("workbench.stepforward.install")
+                : Component.translatable("workbench.stepforward.install_cost", recipe.installationKe()));
+        }
+        install.active = available && KineticUpgrade.supports(boots) && !upgrade.isInstalled(boots);
         boolean returnClear = !menu.getSlot(WorkbenchMenu.RETURNED).hasItem();
         for (int index = 0; index < UPGRADES.length; index++) {
             remove[index].active = returnClear && UPGRADES[index].isInstalled(boots);

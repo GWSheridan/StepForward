@@ -49,6 +49,10 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testEffects')) {
                 jvmArgs '-Dstepforward.effectsTest=true'
             }
+            if (rootProject.hasProperty('testModpack')) {
+                jvmArgs '-Dstepforward.modpackTest=true'
+                jvmArgs "-Dstepforward.modpackFixture=${rootProject.file('common/src/playtest/resources/modpack')}"
+            }
             if (rootProject.hasProperty('chargerRole')) {
                 jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"
                 jvmArgs "-Dstepforward.chargerSignals=${rootProject.property('chargerSignals')}"

@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,14 +26,19 @@ public final class CalibrationMenu extends SingleInputStationMenu {
         return KineticUpgrade.stepHeightBonus(getSlot(BOOTS).getItem());
     }
 
+    public int maximumBonus() {
+        return KineticUpgrade.STEP_HEIGHT.installedStrength(getSlot(BOOTS).getItem());
+    }
+
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.CALIBRATION));
+        return StepServer.technologyEnabled(player, Feature.CALIBRATION)
+            && stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.CALIBRATION));
     }
 
     @Override
     public boolean clickMenuButton(Player player, int bonus) {
-        if (!KineticUpgrade.validStepHeightBonus(bonus) || player != owner || !(player instanceof ServerPlayer)
+        if (!KineticUpgrade.validStepHeightBonus(bonus, maximumBonus()) || player != owner || !(player instanceof ServerPlayer)
             || player.containerMenu != this || !player.isAlive() || player.isSpectator() || !stillValid(player)) {
             return false;
         }

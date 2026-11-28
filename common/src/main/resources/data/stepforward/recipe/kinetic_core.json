@@ -3,9 +3,9 @@
   "category": "misc",
   "pattern": [" C ", "RAR", " C "],
   "key": {
-    "C": {"item": "minecraft:copper_ingot"},
+    "C": {"tag": "stepforward:kinetic_conductors"},
     "R": {"item": "minecraft:redstone"},
-    "A": {"item": "minecraft:amethyst_shard"}
+    "A": {"tag": "stepforward:kinetic_crystals"}
   },
   "result": {"id": "stepforward:kinetic_core", "count": 1}
 }

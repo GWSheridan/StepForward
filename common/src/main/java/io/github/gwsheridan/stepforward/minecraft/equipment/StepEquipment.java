@@ -31,6 +31,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly_station");
     public static final ResourceLocation ASSEMBLY_RECIPE =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly");
+    public static final ResourceLocation WORKBENCH_RECIPE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "workbench_upgrade");
     public static final ResourceLocation MATRIX = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_matrix");
     public static final ResourceLocation CHESTPLATE =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_chestplate");

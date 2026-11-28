@@ -17,9 +17,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 final class KineticBootsItem extends ArmorItem {
-    private static final ResourceLocation STEP_HEIGHT =
+    static final ResourceLocation STEP_HEIGHT =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots_step_height");
-    private static final ResourceLocation FALL_RESISTANCE =
+    static final ResourceLocation FALL_RESISTANCE =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "fall_resistance");
 
     private final Supplier<ItemAttributeModifiers> kineticAttributes = Suppliers.memoize(() ->
@@ -43,10 +43,8 @@ final class KineticBootsItem extends ArmorItem {
         super.appendHoverText(stack, context, tooltip, flag);
         for (KineticUpgrade upgrade : KineticUpgrade.values()) {
             if (upgrade.isInstalled(stack)) {
-                Component effect = upgrade == KineticUpgrade.STEP_HEIGHT
-                    ? Component.translatable("upgrade.stepforward.step_height.calibrated",
-                        KineticUpgrade.formatStepHeightBonus(KineticUpgrade.stepHeightBonus(stack)))
-                    : upgrade.description();
+                Component effect = upgrade.description(upgrade == KineticUpgrade.STEP_HEIGHT
+                    ? KineticUpgrade.stepHeightBonus(stack) : upgrade.installedStrength(stack));
                 tooltip.add(Component.translatable("item.stepforward.module.installed", upgrade.displayName(), effect));
             }
         }

@@ -15,12 +15,12 @@ Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
 Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
 and return energy earned by the player.
 
-The Kinetic Workbench installs and removes three modules on Kinetic Boots.
+The Kinetic Workbench installs and removes three modules on Kinetic Boots. By default,
 Step Height adds 0.25 blocks, Impact Absorption reduces fall damage by 20%, and
 Energy Efficiency reduces movement ability KE costs by 20%.
 The Workbench charges for installation only in worlds with Kinetic Energy
-enabled. Set `workbench.enabled=false` in the world's
-`serverconfig/stepforward-technology.properties` to disable the station.
+enabled. Datapacks can change each module's cost and strength or disable its
+installation. Installed modules retain the values saved on the boots.
 
 The Kinetic Charger transfers your available KE into a Kinetic Core, up to
 the core's 50 KE capacity. It preserves your emergency reserve and stores
@@ -31,8 +31,8 @@ average speed, directional momentum, KE generated, and effective step height
 with your current equipment.
 
 The Kinetic Calibration Station lets you set an installed Step Height
-module to any bonus from +0.00 to +0.25 blocks in 0.05-block steps. Each
-choice is saved on the pair of Kinetic Boots in the station.
+module in five equal steps from zero to its installed maximum. The default
+maximum is +0.25 blocks. Each choice is saved on the boots in the station.
 
 The Ascendant Assembly Station makes an Ascendant Matrix and an Ascendant
 Chestplate from late-game materials. The chestplate provides armour and
@@ -49,6 +49,15 @@ or mute each cue. Turn on **Reduced Effects** to hide the visual cues.
 The bundled sounds are by Kenney and are licensed under CC0 1.0.
 [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) ·
 [Interface Sounds](https://kenney.nl/assets/interface-sounds)
+
+## Modpack support
+
+Datapacks can override crafting and Assembly Station recipes and extend the
+shared ingredient tags. World settings in
+`serverconfig/stepforward-technology.properties` control the five stations,
+held Kinetic Cores, and equipment perks. Use `/stepforward reload` to apply
+world settings and `/reload` to apply datapack changes.
+[Modpack support guide](docs/modpack-support.md)
 
 ## Install
 
@@ -92,5 +101,7 @@ Use `-PtestHud` to check the displayed energy balance, a paid dash and its
 cooldown, and saving and applying the HUD display options.
 Use `-PtestEffects` to verify cue counts for successful and rejected actions,
 volume and mute settings, and reduced effects.
+Use `-PtestModpack` to test recipe overrides, ingredient tags, module values,
+live reloads, and server-enforced technology settings.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

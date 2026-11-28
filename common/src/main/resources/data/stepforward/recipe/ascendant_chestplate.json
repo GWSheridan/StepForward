@@ -4,7 +4,7 @@
   "ingredients": [
     { "item": "stepforward:ascendant_matrix" },
     { "item": "minecraft:diamond_block" },
-    { "item": "minecraft:netherite_ingot" }
+    { "tag": "stepforward:ascendant_alloys" }
   ],
   "result": { "id": "stepforward:ascendant_chestplate", "count": 1 }
 }

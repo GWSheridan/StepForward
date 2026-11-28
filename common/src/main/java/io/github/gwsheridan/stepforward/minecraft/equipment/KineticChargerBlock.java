@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
 import com.mojang.serialization.MapCodec;
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,9 @@ final class KineticChargerBlock extends KineticStationBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos position, Player player,
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
+            if (!canOpen(serverPlayer, Feature.CHARGER, "block.stepforward.kinetic_charger")) {
+                return InteractionResult.CONSUME;
+            }
             serverPlayer.openMenu(new SimpleMenuProvider(
                 (id, inventory, owner) -> new ChargerMenu(id, inventory, ContainerLevelAccess.create(level, position)),
                 Component.translatable("block.stepforward.kinetic_charger")));

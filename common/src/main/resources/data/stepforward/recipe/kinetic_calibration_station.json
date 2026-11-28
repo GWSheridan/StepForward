@@ -7,10 +7,10 @@
     "DRD"
   ],
   "key": {
-    "C": { "item": "minecraft:copper_ingot" },
+    "C": { "tag": "stepforward:kinetic_conductors" },
     "Q": { "item": "minecraft:quartz" },
     "D": { "item": "minecraft:polished_deepslate" },
-    "A": { "item": "minecraft:amethyst_shard" },
+    "A": { "tag": "stepforward:kinetic_crystals" },
     "R": { "item": "minecraft:comparator" }
   },
   "result": { "id": "stepforward:kinetic_calibration_station", "count": 1 }

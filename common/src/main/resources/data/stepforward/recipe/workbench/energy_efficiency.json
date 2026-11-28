@@ -1,0 +1,6 @@
+{
+  "type": "stepforward:workbench_upgrade",
+  "upgrade": "energy_efficiency",
+  "installation_ke": 5,
+  "strength": 20
+}

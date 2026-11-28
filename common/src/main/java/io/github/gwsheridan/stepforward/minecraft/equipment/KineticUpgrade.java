@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -16,31 +17,36 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.crafting.RecipeManager;
 
-public enum KineticUpgrade {
-    STEP_HEIGHT("step_height", 1, 4),
-    IMPACT_ABSORPTION("impact_absorption", 2, 3),
-    ENERGY_EFFICIENCY("energy_efficiency", 4, 5);
+public enum KineticUpgrade implements StringRepresentable {
+    STEP_HEIGHT("step_height", 1, 25),
+    IMPACT_ABSORPTION("impact_absorption", 2, 20),
+    ENERGY_EFFICIENCY("energy_efficiency", 4, 20);
 
-    public static final int MAX_STEP_HEIGHT_BONUS = 25;
-    public static final int STEP_HEIGHT_INCREMENT = 5;
+    public static final int MAX_STEP_HEIGHT_BONUS = STEP_HEIGHT.defaultStrength;
+    public static final int CALIBRATION_STEPS = 5;
     private static final String INSTALLED = "stepforward:workbench_upgrades";
     private static final String STEP_HEIGHT_BONUS = "stepforward:step_height_bonus";
 
     private final String name;
     private final int bit;
-    private final int installationCost;
+    private final int defaultStrength;
     private final ResourceLocation itemId;
+    private final ResourceLocation recipeId;
     private final ResourceLocation modifierId;
     private final ResourceLocation icon;
+    private final String storedStrength;
 
-    KineticUpgrade(String name, int bit, int installationCost) {
+    KineticUpgrade(String name, int bit, int defaultStrength) {
         this.name = name;
         this.bit = bit;
-        this.installationCost = installationCost;
+        this.defaultStrength = defaultStrength;
         this.itemId = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, name + "_module");
+        this.recipeId = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "workbench/" + name);
         this.modifierId = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "workbench/" + name);
         this.icon = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "textures/item/upgrade/" + name + ".png");
+        this.storedStrength = "stepforward:workbench_strength/" + name;
     }
 
     public ResourceLocation itemId() {
@@ -59,8 +65,25 @@ public enum KineticUpgrade {
         return Component.translatable("upgrade.stepforward." + name + ".effect");
     }
 
-    public int installationCost() {
-        return installationCost;
+    @Override
+    public String getSerializedName() {
+        return name;
+    }
+
+    ResourceLocation modifierId() {
+        return modifierId;
+    }
+
+    public WorkbenchUpgradeRecipe recipe(RecipeManager recipes) {
+        var holder = recipes.byKey(recipeId).orElse(null);
+        return holder != null && holder.value() instanceof WorkbenchUpgradeRecipe recipe && recipe.upgrade() == this
+            ? recipe : null;
+    }
+
+    public Component description(int strength) {
+        return this == STEP_HEIGHT
+            ? Component.translatable("upgrade.stepforward.step_height.calibrated", formatStepHeightBonus(strength))
+            : Component.translatable("upgrade.stepforward." + name + ".strength", strength);
     }
 
     public Item createModule() {
@@ -87,6 +110,20 @@ public enum KineticUpgrade {
         return data != null && (data.copyTag().getInt(INSTALLED) & bit) != 0;
     }
 
+    public int installedStrength(ItemStack stack) {
+        if (!isInstalled(stack)) {
+            return 0;
+        }
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        int strength = tag.contains(storedStrength, Tag.TAG_INT) ? tag.getInt(storedStrength) : defaultStrength;
+        return validStrength(strength) ? strength : defaultStrength;
+    }
+
+    boolean validStrength(int strength) {
+        return strength >= 0 && strength <= 100
+            && (this != STEP_HEIGHT || strength > 0 && strength % CALIBRATION_STEPS == 0);
+    }
+
     public static int stepHeightBonus(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (!supports(stack) || data == null) {
@@ -96,22 +133,24 @@ public enum KineticUpgrade {
         if ((tag.getInt(INSTALLED) & STEP_HEIGHT.bit) == 0) {
             return -1;
         }
-        int bonus = tag.contains(STEP_HEIGHT_BONUS, Tag.TAG_INT) ? tag.getInt(STEP_HEIGHT_BONUS) : MAX_STEP_HEIGHT_BONUS;
-        return validStepHeightBonus(bonus) ? bonus : MAX_STEP_HEIGHT_BONUS;
+        int max = STEP_HEIGHT.installedStrength(stack);
+        int bonus = tag.contains(STEP_HEIGHT_BONUS, Tag.TAG_INT) ? tag.getInt(STEP_HEIGHT_BONUS) : max;
+        return validStepHeightBonus(bonus, max) ? bonus : max;
     }
 
     public static String formatStepHeightBonus(int bonus) {
         return String.format(Locale.ROOT, "+%.2f", bonus / 100.0);
     }
 
-    static boolean validStepHeightBonus(int bonus) {
-        return bonus >= 0 && bonus <= MAX_STEP_HEIGHT_BONUS && bonus % STEP_HEIGHT_INCREMENT == 0;
+    static boolean validStepHeightBonus(int bonus, int max) {
+        return max >= CALIBRATION_STEPS && bonus >= 0 && bonus <= max && bonus % (max / CALIBRATION_STEPS) == 0;
     }
 
     static ItemStack calibrateStepHeight(ItemStack boots, int bonus) {
         ItemStack updated = boots.copy();
+        int max = STEP_HEIGHT.installedStrength(boots);
         CustomData.update(DataComponents.CUSTOM_DATA, updated, tag -> {
-            if (bonus == MAX_STEP_HEIGHT_BONUS) {
+            if (bonus == max) {
                 tag.remove(STEP_HEIGHT_BONUS);
             } else {
                 tag.putInt(STEP_HEIGHT_BONUS, bonus);
@@ -121,7 +160,15 @@ public enum KineticUpgrade {
         return updated;
     }
 
-    ItemStack change(ItemStack stack, boolean install) {
+    ItemStack remove(ItemStack stack) {
+        return change(stack, false, defaultStrength);
+    }
+
+    ItemStack install(ItemStack stack, int strength) {
+        return change(stack, true, strength);
+    }
+
+    private ItemStack change(ItemStack stack, boolean install, int strength) {
         ItemStack updated = stack.copy();
         CustomData.update(DataComponents.CUSTOM_DATA, updated, tag -> {
             int prior = tag.getInt(INSTALLED);
@@ -134,13 +181,18 @@ public enum KineticUpgrade {
             if (this == STEP_HEIGHT) {
                 tag.remove(STEP_HEIGHT_BONUS);
             }
+            if (install && strength != defaultStrength) {
+                tag.putInt(storedStrength, strength);
+            } else {
+                tag.remove(storedStrength);
+            }
         });
 
         switch (this) {
             case STEP_HEIGHT -> changeAttribute(updated, install, Attributes.STEP_HEIGHT, AttributeModifier.Operation.ADD_VALUE,
-                MAX_STEP_HEIGHT_BONUS / 100.0);
+                strength / 100.0);
             case IMPACT_ABSORPTION -> changeAttribute(updated, install, Attributes.FALL_DAMAGE_MULTIPLIER,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, -0.20);
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, -strength / 100.0);
             case ENERGY_EFFICIENCY -> { }
         }
         return updated;

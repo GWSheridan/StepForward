@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
@@ -65,7 +67,8 @@ public final class ChargerMenu extends SingleInputStationMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.CHARGER));
+        return StepServer.technologyEnabled(player, Feature.CHARGER)
+            && stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.CHARGER));
     }
 
     @Override

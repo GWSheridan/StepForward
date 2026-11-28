@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
@@ -96,7 +98,8 @@ public final class AnalyserMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.ANALYSER));
+        return StepServer.technologyEnabled(player, Feature.ANALYSER)
+            && stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.ANALYSER));
     }
 
     @Override

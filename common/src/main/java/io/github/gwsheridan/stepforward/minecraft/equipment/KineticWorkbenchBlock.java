@@ -1,7 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
 import com.mojang.serialization.MapCodec;
-import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,8 +29,7 @@ final class KineticWorkbenchBlock extends KineticStationBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos position, Player player,
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
-            if (!StepServer.configuredSettings(serverPlayer.server).workbenchEnabled()) {
-                player.displayClientMessage(Component.translatable("workbench.stepforward.disabled"), true);
+            if (!canOpen(serverPlayer, Feature.WORKBENCH, "block.stepforward.kinetic_workbench")) {
                 return InteractionResult.CONSUME;
             }
             player.openMenu(new SimpleMenuProvider(

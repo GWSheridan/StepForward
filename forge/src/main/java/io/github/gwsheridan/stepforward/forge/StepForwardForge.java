@@ -11,6 +11,7 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchUpgradeRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -57,6 +58,8 @@ public final class StepForwardForge {
             event.register(Registries.MENU, StepEquipment.ASSEMBLY, () -> AssemblyMenu.TYPE);
             event.register(Registries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.TYPE);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.SERIALIZER);
+            event.register(Registries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.TYPE);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.SERIALIZER);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
             event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);

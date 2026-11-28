@@ -1,0 +1,6 @@
+{
+  "type": "stepforward:workbench_upgrade",
+  "upgrade": "impact_absorption",
+  "installation_ke": 3,
+  "strength": 20
+}

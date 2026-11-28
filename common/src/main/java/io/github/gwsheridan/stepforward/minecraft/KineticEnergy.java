@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
@@ -69,7 +70,7 @@ public final class KineticEnergy {
         if (!aquatic && !climbing && movedHorizontally && displacement.y > 0.3) {
             effort *= 1.18;
         }
-        if (player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
+        if (StepServer.technologyEnabled(player, Feature.EQUIPMENT) && player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
             effort *= 1.15;
         }
         return store.credit(window.sample(displacement.x, vertical, displacement.z, effort, profile), profile);
@@ -80,12 +81,14 @@ public final class KineticEnergy {
         if (!profile.enabled()) {
             return true;
         }
-        int unitsPerKe = EnergyProfile.UNITS_PER_KE;
-        if (player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE))) {
-            unitsPerKe = EnergyProfile.UNITS_PER_KE * 3 / 4;
-        } else if (KineticUpgrade.ENERGY_EFFICIENCY.isInstalled(player.getItemBySlot(EquipmentSlot.FEET))) {
-            unitsPerKe = EnergyProfile.UNITS_PER_KE * 4 / 5;
+        int discount = 0;
+        if (StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
+            discount = KineticUpgrade.ENERGY_EFFICIENCY.installedStrength(player.getItemBySlot(EquipmentSlot.FEET));
+            if (player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE))) {
+                discount = Math.max(discount, 25);
+            }
         }
+        int unitsPerKe = EnergyProfile.UNITS_PER_KE * (100 - discount) / 100;
         if (!store.pay(cost * unitsPerKe, emergency, profile)) {
             return false;
         }
@@ -133,6 +136,9 @@ public final class KineticEnergy {
     }
 
     private static boolean hasGenerationEquipment(ServerPlayer player) {
+        if (!StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
+            return false;
+        }
         for (var stack : player.getArmorSlots()) {
             if (stack.is(GENERATION_EQUIPMENT)) {
                 return true;

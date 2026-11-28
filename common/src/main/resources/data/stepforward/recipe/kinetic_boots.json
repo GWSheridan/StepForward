@@ -5,7 +5,7 @@
   "key": {
     "I": {"item": "minecraft:iron_ingot"},
     "K": {"item": "stepforward:kinetic_core"},
-    "C": {"item": "minecraft:copper_ingot"}
+    "C": {"tag": "stepforward:kinetic_conductors"}
   },
   "result": {"id": "stepforward:kinetic_boots", "count": 1}
 }

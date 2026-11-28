@@ -48,6 +48,7 @@ import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.client.HudPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.client.CuePlaytest;
+import io.github.gwsheridan.stepforward.minecraft.ModpackPlaytest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Final;
@@ -85,6 +86,7 @@ abstract class FirstSpawnClient {
     @Unique private HudPlaytest stepforward$hud;
     @Unique private CuePlaytest stepforward$effects;
     @Unique private boolean stepforward$effectsReady;
+    @Unique private ModpackPlaytest stepforward$modpack;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -125,6 +127,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$modpack != null && player != null) {
+            stepforward$modpack.tick(game, player);
+            return;
+        }
         if (stepforward$effectsReady && player != null) {
             stepforward$effects.tick(game, player);
             return;
@@ -252,6 +258,8 @@ abstract class FirstSpawnClient {
                     stepforward$hud = new HudPlaytest(game);
                 } else if (stepforward$effects != null) {
                     stepforward$effectsReady = true;
+                } else if (Boolean.getBoolean("stepforward.modpackTest")) {
+                    stepforward$modpack = new ModpackPlaytest(game, player);
                 } else {
                     game.stop();
                 }
@@ -333,6 +341,8 @@ abstract class FirstSpawnClient {
                     stepforward$hud = new HudPlaytest(game);
                 } else if (stepforward$effects != null) {
                     stepforward$effectsReady = true;
+                } else if (Boolean.getBoolean("stepforward.modpackTest")) {
+                    stepforward$modpack = new ModpackPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

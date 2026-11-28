@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +49,8 @@ public final class MovementAnalysis {
     }
 
     public void tick(ServerPlayer player, int generatedUnits) {
-        if (!player.isAlive() || player.isSpectator() || !player.level().dimension().equals(station.dimension())) {
+        if (!StepServer.technologyEnabled(player, Feature.ANALYSER) || !player.isAlive() || player.isSpectator()
+            || !player.level().dimension().equals(station.dimension())) {
             cancel(player);
             return;
         }

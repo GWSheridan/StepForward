@@ -1,0 +1,13 @@
+{
+  "type": "stepforward:ascendant_assembly",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:quartz"
+    }
+  ],
+  "result": {
+    "id": "stepforward:ascendant_matrix",
+    "count": 1
+  }
+}

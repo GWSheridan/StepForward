@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import io.github.gwsheridan.stepforward.config.AbilitySettings;
 import io.github.gwsheridan.stepforward.config.StepConfig;
+import io.github.gwsheridan.stepforward.config.TechnologySettings;
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
@@ -24,6 +25,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 
@@ -41,7 +43,7 @@ public final class StepServer {
         MomentumProfile momentum;
         AbilitySettings abilities;
         EnergyProfile energy;
-        boolean workbenchEnabled;
+        TechnologySettings technology;
         try {
             stepping = StepConfig.server(configPath(server, "stepforward.properties"));
         } catch (IOException | IllegalArgumentException exception) {
@@ -67,12 +69,12 @@ public final class StepServer {
             LOGGER.error("Kinetic Energy settings could not load. Energy stays disabled until settings are reloaded.", exception);
         }
         try {
-            workbenchEnabled = StepConfig.workbenchEnabled(configPath(server, "stepforward-technology.properties"));
+            technology = StepConfig.technology(configPath(server, "stepforward-technology.properties"));
         } catch (IOException | IllegalArgumentException exception) {
-            workbenchEnabled = false;
-            LOGGER.error("Kinetic technology settings could not load. The Workbench stays disabled until settings are reloaded.", exception);
+            technology = TechnologySettings.DISABLED;
+            LOGGER.error("Kinetic technology settings could not load. Technology stays disabled until settings are reloaded.", exception);
         }
-        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy, workbenchEnabled));
+        POLICIES.put(server, new WorldMovementSettings(stepping, momentum, abilities, energy, technology));
     }
 
     public static void stop(MinecraftServer server) {
@@ -86,7 +88,8 @@ public final class StepServer {
     public static void sync(ServerPlayer player, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
         var settings = configuredSettings(player.server);
         send.accept(player, new StepNetwork.Policy(
-            new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false),
+            new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
+                TechnologySettings.DISABLED),
             settings.abilities().mask(AbilityMovement.isSharedWorld(player))));
         ((StepPlayer) player).stepforward$hud().publish(player, true);
     }
@@ -180,7 +183,7 @@ public final class StepServer {
                 StepConfig.momentum(configPath(server, "stepforward-momentum.properties")),
                 StepConfig.abilities(configPath(server, "stepforward-abilities.properties")),
                 StepConfig.energy(configPath(server, "stepforward-energy.properties")),
-                StepConfig.workbenchEnabled(configPath(server, "stepforward-technology.properties"))));
+                StepConfig.technology(configPath(server, "stepforward-technology.properties"))));
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
@@ -192,6 +195,10 @@ public final class StepServer {
 
     public static WorldMovementSettings configuredSettings(MinecraftServer server) {
         return POLICIES.getOrDefault(server, WorldMovementSettings.DEFAULT);
+    }
+
+    public static boolean technologyEnabled(Player player, TechnologySettings.Feature feature) {
+        return !(player instanceof ServerPlayer serverPlayer) || configuredSettings(serverPlayer.server).technology().enabled(feature);
     }
 
     private static Path configPath(MinecraftServer server, String fileName) {

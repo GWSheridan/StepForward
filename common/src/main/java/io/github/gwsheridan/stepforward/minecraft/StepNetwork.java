@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.AbilitySettings;
+import io.github.gwsheridan.stepforward.config.TechnologySettings;
 import io.github.gwsheridan.stepforward.effects.KineticCue;
 import io.github.gwsheridan.stepforward.movement.AttributeMode;
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 4;
+    public static final int PROTOCOL = 5;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
@@ -126,7 +127,8 @@ public final class StepNetwork {
             MomentumProfile momentum = new MomentumProfile(buffer.readBoolean(),
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
-            return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT, false),
+            return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
+                TechnologySettings.DISABLED),
                 buffer.readVarInt());
         }
     }

@@ -7,7 +7,7 @@
     "DMD"
   ],
   "key": {
-    "C": { "item": "minecraft:copper_ingot" },
+    "C": { "tag": "stepforward:kinetic_conductors" },
     "G": { "item": "minecraft:glass_pane" },
     "D": { "item": "minecraft:polished_deepslate" },
     "R": { "item": "minecraft:redstone" },

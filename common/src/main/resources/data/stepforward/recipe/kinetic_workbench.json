@@ -8,7 +8,7 @@
   ],
   "key": {
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "stepforward:kinetic_conductors"
     },
     "W": {
       "item": "minecraft:crafting_table"

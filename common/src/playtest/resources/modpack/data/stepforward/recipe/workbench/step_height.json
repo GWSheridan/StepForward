@@ -1,0 +1,6 @@
+{
+  "type": "stepforward:workbench_upgrade",
+  "upgrade": "step_height",
+  "installation_ke": 7,
+  "strength": 50
+}

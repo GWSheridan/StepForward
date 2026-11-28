@@ -1,5 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -71,7 +73,8 @@ public final class AssemblyMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.ASSEMBLY));
+        return StepServer.technologyEnabled(player, Feature.ASSEMBLY)
+            && stillValid(access, player, BuiltInRegistries.BLOCK.get(StepEquipment.ASSEMBLY));
     }
 
     @Override

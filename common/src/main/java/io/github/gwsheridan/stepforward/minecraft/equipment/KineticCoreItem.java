@@ -1,7 +1,9 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +35,10 @@ final class KineticCoreItem extends Item {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         var policy = KineticEnergy.policy(serverPlayer);
+        if (!StepServer.technologyEnabled(serverPlayer, Feature.CORE)) {
+            player.displayClientMessage(Component.translatable("stepforward.technology.core_disabled"), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (!policy.enabled()) {
             return InteractionResultHolder.fail(stack);
         }

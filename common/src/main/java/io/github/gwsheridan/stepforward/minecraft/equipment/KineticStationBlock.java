@@ -1,7 +1,11 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -44,6 +48,15 @@ abstract class KineticStationBlock extends HorizontalDirectionalBlock {
             level.setBlock(position, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_CLIENTS);
             level.scheduleTick(position, this, 40);
         }
+    }
+
+    static boolean canOpen(ServerPlayer player, Feature feature, String name) {
+        if (StepServer.technologyEnabled(player, feature)) {
+            return true;
+        }
+        player.displayClientMessage(Component.translatable("stepforward.technology.station_disabled",
+            Component.translatable(name)), true);
+        return false;
     }
 
     @Override

@@ -10,6 +10,7 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchUpgradeRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -44,6 +45,8 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.MENU, StepEquipment.ASSEMBLY, AssemblyMenu.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.SERIALIZER);
+        Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.TYPE);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.SERIALIZER);
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
         var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());

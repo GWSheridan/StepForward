@@ -202,9 +202,20 @@ public final class StepConfig {
             decimal(properties, "death-retention", defaults.deathRetention()));
     }
 
-    public static boolean workbenchEnabled(Path path) throws IOException {
-        return flag(read(path, "# Kinetic technology policy for this world\nworkbench.enabled=true\n"),
-            "workbench.enabled", true);
+    public static TechnologySettings technology(Path path) throws IOException {
+        StringBuilder defaults = new StringBuilder("# Kinetic technology policy for this world\ntechnology.enabled=true\n");
+        for (TechnologySettings.Feature feature : TechnologySettings.Feature.values()) {
+            defaults.append(feature.property()).append("=true\n");
+        }
+        Properties values = read(path, defaults.toString());
+        boolean masterEnabled = flag(values, "technology.enabled", true);
+        int enabled = 0;
+        for (TechnologySettings.Feature feature : TechnologySettings.Feature.values()) {
+            if (flag(values, feature.property(), true) && masterEnabled) {
+                enabled |= feature.mask();
+            }
+        }
+        return new TechnologySettings(enabled);
     }
 
     private static Properties read(Path path, String defaults) throws IOException {

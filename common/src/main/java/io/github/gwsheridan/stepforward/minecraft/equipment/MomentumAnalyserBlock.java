@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
 import com.mojang.serialization.MapCodec;
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,9 @@ final class MomentumAnalyserBlock extends KineticStationBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos position, Player player,
                                                BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
+            if (!canOpen(serverPlayer, Feature.ANALYSER, "block.stepforward.momentum_analyser")) {
+                return InteractionResult.CONSUME;
+            }
             serverPlayer.openMenu(new SimpleMenuProvider(
                 (id, inventory, owner) -> new AnalyserMenu(id, inventory, ContainerLevelAccess.create(level, position)),
                 Component.translatable("block.stepforward.momentum_analyser")));
