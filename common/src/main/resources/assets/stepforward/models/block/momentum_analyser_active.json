@@ -1,0 +1,6 @@
+{
+  "parent": "stepforward:block/momentum_analyser",
+  "textures": {
+    "north": "stepforward:block/momentum_analyser/front_active"
+  }
+}

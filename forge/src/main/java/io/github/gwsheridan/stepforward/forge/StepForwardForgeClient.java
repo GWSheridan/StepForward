@@ -1,8 +1,10 @@
 package io.github.gwsheridan.stepforward.forge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.ChargerScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -22,6 +24,7 @@ final class StepForwardForgeClient {
             event.enqueueWork(() -> {
                 MenuScreens.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);
                 MenuScreens.register(ChargerMenu.TYPE, ChargerScreen::new);
+                MenuScreens.register(AnalyserMenu.TYPE, AnalyserScreen::new);
             }));
     }
 }

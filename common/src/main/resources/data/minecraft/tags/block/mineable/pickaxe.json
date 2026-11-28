@@ -1,6 +1,7 @@
 {
   "values": [
     "stepforward:kinetic_workbench",
-    "stepforward:kinetic_charger"
+    "stepforward:kinetic_charger",
+    "stepforward:momentum_analyser"
   ]
 }

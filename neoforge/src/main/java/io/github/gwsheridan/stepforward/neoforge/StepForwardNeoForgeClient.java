@@ -1,8 +1,10 @@
 package io.github.gwsheridan.stepforward.neoforge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.ChargerScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +21,7 @@ final class StepForwardNeoForgeClient {
         events.addListener((RegisterMenuScreensEvent event) -> {
             event.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);
             event.register(ChargerMenu.TYPE, ChargerScreen::new);
+            event.register(AnalyserMenu.TYPE, AnalyserScreen::new);
         });
     }
 }

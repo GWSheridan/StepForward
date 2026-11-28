@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft.mixin.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
+import io.github.gwsheridan.stepforward.minecraft.AnalyserPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.ChargerMultiplayerPlaytest;
 import io.github.gwsheridan.stepforward.minecraft.ChargerPlaytest;
@@ -74,6 +75,7 @@ abstract class FirstSpawnClient {
     @Unique private WorkbenchPlaytest stepforward$workbench;
     @Unique private ChargerPlaytest stepforward$charger;
     @Unique private ChargerMultiplayerPlaytest stepforward$chargerMultiplayer;
+    @Unique private AnalyserPlaytest stepforward$analyser;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -111,6 +113,10 @@ abstract class FirstSpawnClient {
             return;
         }
         LocalPlayer player = game.player;
+        if (stepforward$analyser != null && player != null) {
+            stepforward$analyser.tick(game, player);
+            return;
+        }
         if (player != null && (stepforward$chargerMultiplayer != null || chargerRole.equals("reload"))) {
             if (stepforward$chargerMultiplayer == null) {
                 stepforward$chargerMultiplayer = new ChargerMultiplayerPlaytest(chargerRole);
@@ -208,6 +214,8 @@ abstract class FirstSpawnClient {
                 System.out.println("STEP_FORWARD_TEST PASS dedicated_first_spawn position=" + player.position());
                 if (!chargerRole.isEmpty()) {
                     stepforward$chargerMultiplayer = new ChargerMultiplayerPlaytest(chargerRole);
+                } else if (Boolean.getBoolean("stepforward.analyserTest")) {
+                    stepforward$analyser = new AnalyserPlaytest(game, player);
                 } else {
                     game.stop();
                 }
@@ -279,6 +287,8 @@ abstract class FirstSpawnClient {
                     stepforward$workbench = new WorkbenchPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.chargerTest")) {
                     stepforward$charger = new ChargerPlaytest(game, player);
+                } else if (Boolean.getBoolean("stepforward.analyserTest")) {
+                    stepforward$analyser = new AnalyserPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.abilityTest")) {
                     stepforward$stage = 6;
                     double floor = stepforward$floor;

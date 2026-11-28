@@ -24,10 +24,11 @@ abstract class FirstSpawnWorld {
             return;
         }
         MinecraftServer server = (MinecraftServer) (Object) this;
-        boolean momentum = Boolean.getBoolean("stepforward.momentumTest");
+        boolean analyser = Boolean.getBoolean("stepforward.analyserTest");
+        boolean momentum = Boolean.getBoolean("stepforward.momentumTest") || analyser;
         boolean abilities = Boolean.getBoolean("stepforward.abilityTest");
         boolean energy = Boolean.getBoolean("stepforward.energyTest") || Boolean.getBoolean("stepforward.workbenchTest")
-            || Boolean.getBoolean("stepforward.chargerTest");
+            || Boolean.getBoolean("stepforward.chargerTest") || analyser;
         boolean disableWorkbench = Boolean.getBoolean("stepforward.disableWorkbench");
         if (momentum || abilities || energy || disableWorkbench) {
             var config = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");

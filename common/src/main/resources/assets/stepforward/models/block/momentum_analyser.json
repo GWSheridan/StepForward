@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "stepforward:block/momentum_analyser/bottom",
+    "up": "stepforward:block/momentum_analyser/top",
+    "north": "stepforward:block/momentum_analyser/front",
+    "south": "stepforward:block/momentum_analyser/side",
+    "west": "stepforward:block/momentum_analyser/side",
+    "east": "stepforward:block/momentum_analyser/side",
+    "particle": "stepforward:block/momentum_analyser/side"
+  }
+}

@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft.mixin;
 
 import io.github.gwsheridan.stepforward.minecraft.AbilityMovement;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
+import io.github.gwsheridan.stepforward.minecraft.MovementAnalysis;
 import io.github.gwsheridan.stepforward.minecraft.StepPlayer;
 import io.github.gwsheridan.stepforward.movement.CameraStep;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
@@ -29,6 +30,8 @@ abstract class PlayerMixin implements StepPlayer {
     private AbilityMovement.State stepforward$abilities;
     @Unique
     private KineticEnergy stepforward$energy;
+    @Unique
+    private MovementAnalysis stepforward$analysis;
 
     @Override
     public MovementMode stepforward$preferredMode() {
@@ -74,14 +77,31 @@ abstract class PlayerMixin implements StepPlayer {
         return stepforward$energy;
     }
 
+    @Override
+    public MovementAnalysis stepforward$analysis() {
+        if (stepforward$analysis == null) {
+            stepforward$analysis = new MovementAnalysis();
+        }
+        return stepforward$analysis;
+    }
+
+    @Override
+    public void stepforward$cancelAnalysis(ServerPlayer player) {
+        if (stepforward$analysis != null) {
+            stepforward$analysis.cancel(player);
+        }
+    }
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$tickAbilities(CallbackInfo callback) {
         if ((Object) this instanceof ServerPlayer player) {
             if (stepforward$abilities != null) {
                 AbilityMovement.tick(player, stepforward$abilities);
             }
-            if (stepforward$energy != null || KineticEnergy.policy(player).enabled()) {
-                stepforward$energy().tick(player);
+            int generated = stepforward$energy != null || KineticEnergy.policy(player).enabled()
+                ? stepforward$energy().tick(player) : 0;
+            if (stepforward$analysis != null && stepforward$analysis.recording()) {
+                stepforward$analysis.tick(player, generated);
             }
         }
     }

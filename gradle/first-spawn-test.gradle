@@ -34,6 +34,9 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testCharger')) {
                 jvmArgs '-Dstepforward.chargerTest=true'
             }
+            if (rootProject.hasProperty('testAnalyser')) {
+                jvmArgs '-Dstepforward.analyserTest=true'
+            }
             if (rootProject.hasProperty('chargerRole')) {
                 jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"
                 jvmArgs "-Dstepforward.chargerSignals=${rootProject.property('chargerSignals')}"

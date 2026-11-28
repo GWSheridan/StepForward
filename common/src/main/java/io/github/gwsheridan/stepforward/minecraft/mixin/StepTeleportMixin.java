@@ -20,6 +20,8 @@ abstract class StepTeleportMixin {
     private void stepforward$discardPositionSample(double x, double y, double z,
                                                    float yaw, float pitch, Set<RelativeMovement> flags,
                                                    CallbackInfo callback) {
-        ((StepPlayer) player).stepforward$energy().resetMovement();
+        StepPlayer state = (StepPlayer) player;
+        state.stepforward$energy().resetMovement();
+        state.stepforward$cancelAnalysis(player);
     }
 }

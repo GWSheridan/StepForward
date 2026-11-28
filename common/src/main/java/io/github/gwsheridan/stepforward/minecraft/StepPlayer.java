@@ -3,6 +3,7 @@ package io.github.gwsheridan.stepforward.minecraft;
 import io.github.gwsheridan.stepforward.movement.CameraStep;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
+import net.minecraft.server.level.ServerPlayer;
 
 public interface StepPlayer {
     MovementMode stepforward$preferredMode();
@@ -16,4 +17,8 @@ public interface StepPlayer {
     AbilityMovement.State stepforward$abilities();
 
     KineticEnergy stepforward$energy();
+
+    MovementAnalysis stepforward$analysis();
+
+    void stepforward$cancelAnalysis(ServerPlayer player);
 }

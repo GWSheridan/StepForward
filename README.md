@@ -26,6 +26,10 @@ The Kinetic Charger transfers your available KE into a Kinetic Core, up to
 the core's 50 KE capacity. It preserves your emergency reserve and stores
 the charge on the core so you can carry or trade it.
 
+The Momentum Analyser records a three-second movement sample. It reports
+average speed, directional momentum, KE generated, and effective step height
+with your current equipment.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -58,5 +62,7 @@ effects, or `-PdisableWorkbench` to verify first-spawn stepping with the
 station disabled.
 Use `-PtestCharger` to test the Charger recipe, reserve protection, charge
 capacity, and saving the charged core.
+Use `-PtestAnalyser` to test stationary and moving samples, KE accounting,
+teleport cancellation, and the effective step height with Kinetic Boots.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

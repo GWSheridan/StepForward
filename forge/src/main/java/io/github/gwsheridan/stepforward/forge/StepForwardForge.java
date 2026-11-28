@@ -6,6 +6,7 @@ import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,10 +43,13 @@ public final class StepForwardForge {
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
             event.register(Registries.MENU, StepEquipment.CHARGER, () -> ChargerMenu.TYPE);
+            event.register(Registries.BLOCK, StepEquipment.ANALYSER, StepEquipment::analyser);
+            event.register(Registries.MENU, StepEquipment.ANALYSER, () -> AnalyserMenu.TYPE);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
             event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);
             event.register(Registries.ITEM, StepEquipment.CHARGER, StepEquipment::chargerItem);
+            event.register(Registries.ITEM, StepEquipment.ANALYSER, StepEquipment::analyserItem);
             for (var upgrade : KineticUpgrade.values()) {
                 event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
             }
@@ -63,6 +67,7 @@ public final class StepForwardForge {
             if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.WORKBENCH));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHARGER));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ANALYSER));
             }
         });
         CHANNEL.messageBuilder(StepNetwork.Policy.class, NetworkDirection.PLAY_TO_CLIENT)

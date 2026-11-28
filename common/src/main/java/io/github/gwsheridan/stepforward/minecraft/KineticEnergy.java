@@ -39,7 +39,7 @@ public final class KineticEnergy {
         resetMovement();
     }
 
-    public void tick(ServerPlayer player) {
+    public int tick(ServerPlayer player) {
         EnergyProfile profile = policy(player);
         var dimension = player.level().dimension();
         Vec3 position = player.position();
@@ -48,7 +48,7 @@ public final class KineticEnergy {
             || player.isPassenger() || player.isSleeping() || player.isInLava()
             || !profile.allowUnequipped() && !hasGenerationEquipment(player)) {
             resetMovement();
-            return;
+            return 0;
         }
         store.normalise(profile);
         Vec3 previous = lastPosition;
@@ -56,7 +56,7 @@ public final class KineticEnergy {
         if (lastDimension != dimension || previous == null || previous.distanceToSqr(position) > 2.6) {
             lastDimension = dimension;
             window.reset();
-            return;
+            return 0;
         }
         Vec3 displacement = position.subtract(previous);
         boolean aquatic = player.isInWater();
@@ -70,7 +70,7 @@ public final class KineticEnergy {
         if (player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
             effort *= 1.15;
         }
-        store.credit(window.sample(displacement.x, vertical, displacement.z, effort, profile), profile);
+        return store.credit(window.sample(displacement.x, vertical, displacement.z, effort, profile), profile);
     }
 
     public boolean tryPower(ServerPlayer player, int cost, boolean emergency, int duration) {
