@@ -33,6 +33,7 @@ public final class AssemblyPlaytest {
     private Stage stage = Stage.OPEN_TABLE;
     private int age;
     private int ticks;
+    private boolean equipped;
 
     public AssemblyPlaytest(Minecraft game, LocalPlayer player) {
         var server = game.getSingleplayerServer();
@@ -215,9 +216,18 @@ public final class AssemblyPlaytest {
             }
             case WEAR -> {
                 if (player.getItemBySlot(EquipmentSlot.CHEST).is(item(StepEquipment.CHESTPLATE)) && ticks >= 6) {
-                    require(Math.abs(player.getAttributeValue(Attributes.ARMOR) - 8.0) < 0.001
-                        && Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - 2.0) < 0.001
-                        && Math.abs(player.maxUpStep() - 1.25) < 0.001, "Chestplate equipped with the wrong attributes");
+                    if (!equipped) {
+                        equipped = true;
+                        System.out.println("ASSEMBLY_TEST chestplate equipped");
+                    }
+                    double armor = player.getAttributeValue(Attributes.ARMOR);
+                    double toughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+                    float height = player.maxUpStep();
+                    if (Math.abs(armor - 8.0) >= 0.001 || Math.abs(toughness - 2.0) >= 0.001 || Math.abs(height - 1.25) >= 0.001) {
+                        require(ticks < 90, "Chestplate attributes did not sync: armor=" + armor + ", toughness=" + toughness
+                            + ", step=" + height);
+                        return;
+                    }
                     if (integrated) {
                         var server = game.getSingleplayerServer();
                         var id = player.getUUID();
