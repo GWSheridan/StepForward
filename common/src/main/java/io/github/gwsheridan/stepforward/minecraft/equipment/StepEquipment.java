@@ -27,8 +27,17 @@ public final class StepEquipment {
     public static final ResourceLocation ANALYSER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "momentum_analyser");
     public static final ResourceLocation CALIBRATION =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_calibration_station");
+    public static final ResourceLocation ASSEMBLY =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly_station");
+    public static final ResourceLocation ASSEMBLY_RECIPE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly");
+    public static final ResourceLocation MATRIX = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_matrix");
+    public static final ResourceLocation CHESTPLATE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_chestplate");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
+    public static final ResourceKey<ArmorMaterial> ASCENDANT_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant"));
 
     private StepEquipment() {}
 
@@ -39,10 +48,13 @@ public final class StepEquipment {
     }
 
     public static Item boots() {
+        return new KineticBootsItem(materialHolder(MATERIAL));
+    }
+
+    private static net.minecraft.core.Holder<ArmorMaterial> materialHolder(ResourceKey<ArmorMaterial> material) {
         var registry = BuiltInRegistries.ARMOR_MATERIAL;
-        var holder = registry.getHolder(MATERIAL).orElseGet(() ->
-            ((WritableRegistry<ArmorMaterial>) registry).createRegistrationLookup().getOrThrow(MATERIAL));
-        return new KineticBootsItem(holder);
+        return registry.getHolder(material).orElseGet(() ->
+            ((WritableRegistry<ArmorMaterial>) registry).createRegistrationLookup().getOrThrow(material));
     }
 
     public static Item core() {
@@ -83,5 +95,28 @@ public final class StepEquipment {
 
     public static Item calibrationItem() {
         return new BlockItem(BuiltInRegistries.BLOCK.get(CALIBRATION), new Item.Properties());
+    }
+
+    public static Block assembly() {
+        return new AssemblyStationBlock(BlockBehaviour.Properties.of()
+            .strength(5.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public static Item assemblyItem() {
+        return new BlockItem(BuiltInRegistries.BLOCK.get(ASSEMBLY), new Item.Properties());
+    }
+
+    public static Item matrix() {
+        return new Item(new Item.Properties());
+    }
+
+    public static ArmorMaterial ascendantMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.CHESTPLATE, 8), 13, SoundEvents.ARMOR_EQUIP_NETHERITE,
+            () -> Ingredient.of(Items.NETHERITE_SCRAP), List.of(new ArmorMaterial.Layer(ASCENDANT_MATERIAL.location())),
+            2.0F, 0.0F);
+    }
+
+    public static Item chestplate() {
+        return new AscendantChestplateItem(materialHolder(ASCENDANT_MATERIAL));
     }
 }

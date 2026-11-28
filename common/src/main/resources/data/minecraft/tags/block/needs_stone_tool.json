@@ -3,6 +3,7 @@
     "stepforward:kinetic_workbench",
     "stepforward:kinetic_charger",
     "stepforward:momentum_analyser",
-    "stepforward:kinetic_calibration_station"
+    "stepforward:kinetic_calibration_station",
+    "stepforward:ascendant_assembly_station"
   ]
 }

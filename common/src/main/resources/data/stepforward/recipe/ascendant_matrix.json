@@ -1,0 +1,10 @@
+{
+  "type": "stepforward:ascendant_assembly",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "stepforward:energy_efficiency_module" },
+    { "item": "minecraft:echo_shard" },
+    { "item": "minecraft:netherite_scrap" }
+  ],
+  "result": { "id": "stepforward:ascendant_matrix", "count": 1 }
+}

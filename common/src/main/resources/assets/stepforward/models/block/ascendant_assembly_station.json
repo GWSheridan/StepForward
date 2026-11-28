@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "stepforward:block/ascendant_assembly_station/bottom",
+    "up": "stepforward:block/ascendant_assembly_station/top",
+    "north": "stepforward:block/ascendant_assembly_station/front",
+    "south": "stepforward:block/ascendant_assembly_station/side",
+    "west": "stepforward:block/ascendant_assembly_station/side",
+    "east": "stepforward:block/ascendant_assembly_station/side",
+    "particle": "stepforward:block/ascendant_assembly_station/side"
+  }
+}

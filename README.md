@@ -34,6 +34,10 @@ The Kinetic Calibration Station lets you set an installed Step Height
 module to any bonus from +0.00 to +0.25 blocks in 0.05-block steps. Each
 choice is saved on the pair of Kinetic Boots in the station.
 
+The Ascendant Assembly Station makes an Ascendant Matrix and an Ascendant
+Chestplate from late-game materials. The chestplate provides armour and
+reduces movement ability costs by 25% in worlds with Kinetic Energy enabled.
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.
@@ -70,5 +74,7 @@ Use `-PtestAnalyser` to test stationary and moving samples, KE accounting,
 teleport cancellation, and the effective step height with Kinetic Boots.
 Use `-PtestCalibration` to test per-pair calibration and compare the
 Momentum Analyser reports for calibrated and full-bonus boots.
+Use `-PtestAssembly` to craft the station and chestplate through their
+real menus, then verify the worn chestplate.
 
 Original creator and developer **GWSHERIDAN**. Released under the [MIT licence](LICENSE).

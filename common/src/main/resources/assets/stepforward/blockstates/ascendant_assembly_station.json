@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "stepforward:block/ascendant_assembly_station"
+    },
+    "facing=north,lit=true": {
+      "model": "stepforward:block/ascendant_assembly_station_active"
+    },
+    "facing=east,lit=false": {
+      "model": "stepforward:block/ascendant_assembly_station",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "stepforward:block/ascendant_assembly_station_active",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "stepforward:block/ascendant_assembly_station",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "stepforward:block/ascendant_assembly_station_active",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "stepforward:block/ascendant_assembly_station",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "stepforward:block/ascendant_assembly_station_active",
+      "y": 270
+    }
+  }
+}

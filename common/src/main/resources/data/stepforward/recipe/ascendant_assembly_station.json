@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OEO",
+    "CNC",
+    "OEO"
+  ],
+  "key": {
+    "O": { "item": "minecraft:obsidian" },
+    "E": { "item": "minecraft:end_rod" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "N": { "item": "minecraft:netherite_ingot" }
+  },
+  "result": { "id": "stepforward:ascendant_assembly_station", "count": 1 }
+}

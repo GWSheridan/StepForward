@@ -6,6 +6,8 @@ import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -27,6 +29,7 @@ public final class StepForwardFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MATERIAL, StepEquipment.material());
+        Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_MATERIAL, StepEquipment.ascendantMaterial());
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CHARGER, StepEquipment.charger());
@@ -35,24 +38,36 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.MENU, StepEquipment.ANALYSER, AnalyserMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CALIBRATION, StepEquipment.calibration());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.CALIBRATION, CalibrationMenu.TYPE);
+        Registry.register(BuiltInRegistries.BLOCK, StepEquipment.ASSEMBLY, StepEquipment.assembly());
+        Registry.register(BuiltInRegistries.MENU, StepEquipment.ASSEMBLY, AssemblyMenu.TYPE);
+        Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.TYPE);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.SERIALIZER);
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
         var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());
         var charger = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHARGER, StepEquipment.chargerItem());
         var analyser = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ANALYSER, StepEquipment.analyserItem());
         var calibration = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CALIBRATION, StepEquipment.calibrationItem());
+        var assembly = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASSEMBLY, StepEquipment.assemblyItem());
+        var matrix = Registry.register(BuiltInRegistries.ITEM, StepEquipment.MATRIX, StepEquipment.matrix());
+        var chestplate = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHESTPLATE, StepEquipment.chestplate());
         for (var upgrade : KineticUpgrade.values()) {
             Registry.register(BuiltInRegistries.ITEM, upgrade.itemId(), upgrade.createModule());
         }
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> entries.accept(boots));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
+            entries.accept(boots);
+            entries.accept(chestplate);
+        });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(workbench);
             entries.accept(charger);
             entries.accept(analyser);
             entries.accept(calibration);
+            entries.accept(assembly);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             entries.accept(core);
+            entries.accept(matrix);
             for (var upgrade : KineticUpgrade.values()) {
                 entries.accept(BuiltInRegistries.ITEM.get(upgrade.itemId()));
             }

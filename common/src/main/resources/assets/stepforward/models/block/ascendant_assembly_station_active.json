@@ -1,0 +1,6 @@
+{
+  "parent": "stepforward:block/ascendant_assembly_station",
+  "textures": {
+    "north": "stepforward:block/ascendant_assembly_station/front_active"
+  }
+}

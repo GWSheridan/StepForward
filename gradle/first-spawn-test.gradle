@@ -40,6 +40,9 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testCalibration')) {
                 jvmArgs '-Dstepforward.calibrationTest=true'
             }
+            if (rootProject.hasProperty('testAssembly')) {
+                jvmArgs '-Dstepforward.assemblyTest=true'
+            }
             if (rootProject.hasProperty('chargerRole')) {
                 jvmArgs "-Dstepforward.chargerRole=${rootProject.property('chargerRole')}"
                 jvmArgs "-Dstepforward.chargerSignals=${rootProject.property('chargerSignals')}"

@@ -2,10 +2,12 @@ package io.github.gwsheridan.stepforward.neoforge;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
 import io.github.gwsheridan.stepforward.minecraft.client.AnalyserScreen;
+import io.github.gwsheridan.stepforward.minecraft.client.AssemblyScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.CalibrationScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.ChargerScreen;
 import io.github.gwsheridan.stepforward.minecraft.client.WorkbenchScreen;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -24,6 +26,7 @@ final class StepForwardNeoForgeClient {
             event.register(WorkbenchMenu.TYPE, WorkbenchScreen::new);
             event.register(ChargerMenu.TYPE, ChargerScreen::new);
             event.register(AnalyserMenu.TYPE, AnalyserScreen::new);
+            event.register(AssemblyMenu.TYPE, AssemblyScreen::new);
             event.register(CalibrationMenu.TYPE, CalibrationScreen::new);
         });
     }

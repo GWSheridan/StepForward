@@ -1,0 +1,10 @@
+{
+  "type": "stepforward:ascendant_assembly",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "stepforward:ascendant_matrix" },
+    { "item": "minecraft:diamond_block" },
+    { "item": "minecraft:netherite_ingot" }
+  ],
+  "result": { "id": "stepforward:ascendant_chestplate", "count": 1 }
+}

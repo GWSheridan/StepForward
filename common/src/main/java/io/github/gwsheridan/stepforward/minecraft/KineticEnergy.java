@@ -2,12 +2,14 @@ package io.github.gwsheridan.stepforward.minecraft;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
+import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import io.github.gwsheridan.stepforward.movement.EnergyStore;
 import io.github.gwsheridan.stepforward.movement.MovementEnergyWindow;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -78,8 +80,12 @@ public final class KineticEnergy {
         if (!profile.enabled()) {
             return true;
         }
-        int unitsPerKe = KineticUpgrade.ENERGY_EFFICIENCY.isInstalled(player.getItemBySlot(EquipmentSlot.FEET))
-            ? EnergyProfile.UNITS_PER_KE * 4 / 5 : EnergyProfile.UNITS_PER_KE;
+        int unitsPerKe = EnergyProfile.UNITS_PER_KE;
+        if (player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE))) {
+            unitsPerKe = EnergyProfile.UNITS_PER_KE * 3 / 4;
+        } else if (KineticUpgrade.ENERGY_EFFICIENCY.isInstalled(player.getItemBySlot(EquipmentSlot.FEET))) {
+            unitsPerKe = EnergyProfile.UNITS_PER_KE * 4 / 5;
+        }
         if (!store.pay(cost * unitsPerKe, emergency, profile)) {
             return false;
         }

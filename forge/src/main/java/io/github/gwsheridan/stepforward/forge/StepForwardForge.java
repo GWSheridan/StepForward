@@ -7,6 +7,8 @@ import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.CalibrationMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.WorkbenchMenu;
@@ -40,6 +42,7 @@ public final class StepForwardForge {
         var modBus = loading.getModEventBus();
         modBus.addListener((RegisterEvent event) -> {
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.MATERIAL.location(), StepEquipment::material);
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_MATERIAL.location(), StepEquipment::ascendantMaterial);
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
@@ -48,12 +51,19 @@ public final class StepForwardForge {
             event.register(Registries.MENU, StepEquipment.ANALYSER, () -> AnalyserMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CALIBRATION, StepEquipment::calibration);
             event.register(Registries.MENU, StepEquipment.CALIBRATION, () -> CalibrationMenu.TYPE);
+            event.register(Registries.BLOCK, StepEquipment.ASSEMBLY, StepEquipment::assembly);
+            event.register(Registries.MENU, StepEquipment.ASSEMBLY, () -> AssemblyMenu.TYPE);
+            event.register(Registries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.TYPE);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.SERIALIZER);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
             event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);
             event.register(Registries.ITEM, StepEquipment.CHARGER, StepEquipment::chargerItem);
             event.register(Registries.ITEM, StepEquipment.ANALYSER, StepEquipment::analyserItem);
             event.register(Registries.ITEM, StepEquipment.CALIBRATION, StepEquipment::calibrationItem);
+            event.register(Registries.ITEM, StepEquipment.ASSEMBLY, StepEquipment::assemblyItem);
+            event.register(Registries.ITEM, StepEquipment.MATRIX, StepEquipment::matrix);
+            event.register(Registries.ITEM, StepEquipment.CHESTPLATE, StepEquipment::chestplate);
             for (var upgrade : KineticUpgrade.values()) {
                 event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
             }
@@ -61,9 +71,11 @@ public final class StepForwardForge {
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CORE));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.MATRIX));
                 for (var upgrade : KineticUpgrade.values()) {
                     event.accept(BuiltInRegistries.ITEM.get(upgrade.itemId()));
                 }
@@ -73,6 +85,7 @@ public final class StepForwardForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHARGER));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ANALYSER));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CALIBRATION));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASSEMBLY));
             }
         });
         CHANNEL.messageBuilder(StepNetwork.Policy.class, NetworkDirection.PLAY_TO_CLIENT)
