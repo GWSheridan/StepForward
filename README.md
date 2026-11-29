@@ -68,6 +68,8 @@ Add-ons can read player state and register custom Momentum surfaces. [Developer 
 
 NeoForge modpacks can use optional KubeJS scripts to register traction and read player state. [KubeJS guide](docs/kubejs.md)
 
+NeoForge and Fabric packs can script Assembly Station recipes and Workbench upgrades with CraftTweaker. [CraftTweaker guide](docs/crafttweaker.md)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

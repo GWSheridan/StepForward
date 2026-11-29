@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class ModpackPlaytest {
+    private static final boolean CRAFT_TWEAKER = Boolean.getBoolean("stepforward.craftTweakerTest");
     private static final String PACK = "file/stepforward-pack-test";
     private static final String STRENGTH_PATH = "data/stepforward/recipe/workbench/step_height.json";
     private static final KineticUpgrade STEP = KineticUpgrade.STEP_HEIGHT;
@@ -60,6 +62,14 @@ public final class ModpackPlaytest {
     private ItemStack installed;
 
     public ModpackPlaytest(Minecraft game, LocalPlayer player) {
+        if (!CRAFT_TWEAKER) {
+            try {
+                Class.forName("com.blamejared.crafttweaker.api.CraftTweakerAPI", false, getClass().getClassLoader());
+                throw new IllegalStateException("CraftTweaker was present in the datapack test profile");
+            } catch (ClassNotFoundException expected) {
+                System.out.println("STEP_FORWARD_TEST PASS crafttweaker_absent");
+            }
+        }
         if (!Boolean.getBoolean("stepforward.jeiTest")) {
             try {
                 Class.forName("mezz.jei.api.IModPlugin", false, getClass().getClassLoader());
@@ -72,17 +82,20 @@ public final class ModpackPlaytest {
         floor = player.level().getMinBuildHeight() + 4;
         if (server != null) {
             reload = server.submit(() -> {
-                copyPack();
+                if (!CRAFT_TWEAKER) {
+                    copyPack();
+                }
                 write(config("stepforward-energy.properties"), "enabled=true\nenergy-per-block=0\nemergency-reserve=2\n");
                 var joining = server.getPlayerList().getPlayer(player.getUUID());
-                require(STEP.recipe(server.getRecipeManager()).installationKe() == 4, "default recipes loaded");
+                int initialCost = STEP.recipe(server.getRecipeManager()).installationKe();
+                require(initialCost == (CRAFT_TWEAKER ? 7 : 4), "initial installation cost was " + initialCost);
                 reloadSettings();
                 for (Station station : STATIONS) {
                     joining.serverLevel().setBlockAndUpdate(station.position(floor),
                         BuiltInRegistries.BLOCK.get(station.block()).defaultBlockState());
                 }
                 joining.connection.teleport(0.5, floor, -6, 180, 0);
-                return reloadPack();
+                return CRAFT_TWEAKER ? CompletableFuture.<Void>completedFuture(null) : reloadPack();
             }).thenCompose(Function.identity());
         }
     }
@@ -116,9 +129,18 @@ public final class ModpackPlaytest {
         if (stage == 0) {
             reload = server.submit(() -> {
                 var live = server.getPlayerList().getPlayer(playerId);
-                checkRecipes(live);
+                if (!CRAFT_TWEAKER) {
+                    checkVanillaRecipes(live);
+                }
+                checkAssembly(live, Items.QUARTZ);
+                if (CRAFT_TWEAKER) {
+                    checkAssembly(live, Items.RAW_GOLD);
+                }
                 installed = installAndCalibrate(live);
                 live.setItemSlot(EquipmentSlot.FEET, installed);
+                if (CRAFT_TWEAKER) {
+                    return reloadScript(game.gameDirectory.toPath().resolve("scripts/stepforward_workbench.zs"));
+                }
                 write(packPath().resolve(STRENGTH_PATH), """
                     {"type":"stepforward:workbench_upgrade","upgrade":"step_height","installation_ke":9,"strength":30}
                     """);
@@ -128,7 +150,8 @@ public final class ModpackPlaytest {
             ticks = 0;
         } else {
             server.submit(() -> checkReloadAndToggles(server.getPlayerList().getPlayer(playerId))).join();
-            finish(game, "integrated recipes=vanilla/tag/assembly reload=7/50->9/30 calibration=20/50 "
+            String source = CRAFT_TWEAKER ? "crafttweaker recipes=assembly/quartz/raw_gold" : "integrated recipes=vanilla/tag/assembly";
+            finish(game, source + " reload=7/50->9/30 calibration=20/50 "
                 + "legacy=true station_toggles=5 held_core=true equipment_reversible=true");
         }
     }
@@ -164,7 +187,7 @@ public final class ModpackPlaytest {
         }
     }
 
-    private void checkRecipes(ServerPlayer player) {
+    private void checkVanillaRecipes(ServerPlayer player) {
         var recipes = server.getRecipeManager();
         var moduleInput = CraftingInput.of(1, 1, List.of(new ItemStack(Items.POISONOUS_POTATO)));
         var module = recipes.getRecipeFor(RecipeType.CRAFTING, moduleInput, player.level()).orElseThrow();
@@ -178,10 +201,12 @@ public final class ModpackPlaytest {
         var boots = recipes.getRecipeFor(RecipeType.CRAFTING, bootsInput, player.level()).orElseThrow();
         require(boots.value().assemble(bootsInput, player.registryAccess()).is(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS)),
             "tag addition supplied a shared recipe ingredient");
+    }
 
+    private void checkAssembly(ServerPlayer player, Item ingredient) {
         open(player, station(Feature.ASSEMBLY));
         var assembly = (AssemblyMenu) player.containerMenu;
-        assembly.getSlot(1).set(new ItemStack(Items.QUARTZ));
+        assembly.getSlot(1).set(new ItemStack(ingredient));
         assembly.broadcastChanges();
         require(assembly.getSlot(AssemblyMenu.PREVIEW).getItem().is(BuiltInRegistries.ITEM.get(StepEquipment.MATRIX))
             && assembly.clickMenuButton(player, AssemblyMenu.ASSEMBLE)
@@ -323,6 +348,18 @@ public final class ModpackPlaytest {
             selected.add(PACK);
         }
         return server.reloadResources(selected);
+    }
+
+    private CompletableFuture<Void> reloadScript(Path script) {
+        try {
+            String current = Files.readString(script);
+            require(current.contains("\"installation_ke\": 7") && current.contains("\"strength\": 50"), "staged Workbench script");
+            write(script, current.replace("\"installation_ke\": 7", "\"installation_ke\": 9")
+                .replace("\"strength\": 50", "\"strength\": 30"));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not update the CraftTweaker fixture", exception);
+        }
+        return server.reloadResources(server.getPackRepository().getSelectedIds());
     }
 
     private void technology(String properties) {

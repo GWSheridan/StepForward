@@ -60,7 +60,8 @@ public final class JeiPlaytest implements IModPlugin {
             return false;
         }
         if (openedCost != expectedCost) {
-            require(!game.hasSingleplayerServer() || sawDefaultImpact, "default Impact Absorption was visible before the override");
+            require(Boolean.getBoolean("stepforward.craftTweakerTest") || !game.hasSingleplayerServer() || sawDefaultImpact,
+                "default Impact Absorption was visible before the override");
             require(upgrades.size() == 2 && upgrades.stream().noneMatch(holder -> holder.value().upgrade() == IMPACT),
                 "disabled Impact Absorption was absent from JEI");
             var efficiency = upgrades.stream().filter(holder -> holder.value().upgrade() == EFFICIENCY).findFirst().orElseThrow();

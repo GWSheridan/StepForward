@@ -29,3 +29,5 @@ neoForge {
 if (providers.gradleProperty('testKubeJs').isPresent()) {
     apply from: rootProject.file('gradle/kubejs-test.gradle')
 }
+
+apply from: rootProject.file('gradle/crafttweaker.gradle')

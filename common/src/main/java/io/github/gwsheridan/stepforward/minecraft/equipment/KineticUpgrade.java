@@ -53,6 +53,10 @@ public enum KineticUpgrade implements StringRepresentable {
         return itemId;
     }
 
+    public ResourceLocation recipeId() {
+        return recipeId;
+    }
+
     public ResourceLocation icon() {
         return icon;
     }

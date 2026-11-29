@@ -5,6 +5,8 @@ gradle.projectsEvaluated {
     def target = rootProject.file('common/src/playtest/java')
     rootProject.subprojects.findAll { it.name in ['fabric', 'forge', 'neoforge'] }.each { loader ->
         def kubejs = loader.name == 'neoforge' && rootProject.hasProperty('testKubeJs')
+        def crafttweaker = loader.name != 'forge' && rootProject.hasProperty('testCraftTweaker')
+        def modpack = rootProject.hasProperty('testModpack') || crafttweaker
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
         }
@@ -16,7 +18,7 @@ gradle.projectsEvaluated {
                         .replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FirstSpawnClient", "client.KineticEffectProbe", "client.KineticParticleProbe"')
                 }
             }
-            if (rootProject.hasProperty('testModpack') && rootProject.hasProperty('withJei') && loader.name == 'fabric') {
+            if (modpack && rootProject.hasProperty('withJei') && loader.name == 'fabric') {
                 filesMatching('fabric.mod.json') {
                     filter { line -> line.replace('StepForwardJeiPlugin"]', 'StepForwardJeiPlugin", "io.github.gwsheridan.stepforward.minecraft.client.jei.JeiPlaytest"]') }
                 }
@@ -58,10 +60,11 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testEffects')) {
                 jvmArgs '-Dstepforward.effectsTest=true'
             }
-            if (rootProject.hasProperty('testModpack')) {
+            if (modpack) {
                 jvmArgs '-Dstepforward.modpackTest=true'
                 jvmArgs "-Dstepforward.modpackFixture=${rootProject.file('common/src/playtest/resources/modpack')}"
                 jvmArgs "-Dstepforward.jeiTest=${rootProject.hasProperty('withJei')}"
+                jvmArgs "-Dstepforward.craftTweakerTest=${crafttweaker}"
             }
             if (rootProject.hasProperty('testPresets')) {
                 jvmArgs '-Dstepforward.presetTest=true'

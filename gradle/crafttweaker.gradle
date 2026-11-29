@@ -1,0 +1,42 @@
+sourceSets.main.java.srcDir rootProject.file('common/src/craftTweaker/java')
+
+def artifact = "com.blamejared.crafttweaker:CraftTweaker-${project.name}-${minecraft_version}:${crafttweaker_version}"
+def playtest = providers.gradleProperty('testCraftTweaker').isPresent()
+
+dependencies {
+    if (project.name == 'fabric') {
+        if (playtest) {
+            modImplementation(artifact) { transitive = false }
+            // Loom omits CraftTweaker's nested libraries from the development mod.
+            runtimeOnly('org.reflections:reflections:0.10.2') { transitive = false }
+            runtimeOnly 'org.javassist:javassist:3.29.0-GA'
+        } else {
+            modCompileOnly(artifact) { transitive = false }
+        }
+    } else {
+        compileOnly(artifact) { transitive = false }
+        if (playtest) {
+            runtimeOnly(artifact) { transitive = false }
+        }
+    }
+}
+
+if (playtest) {
+    def gameDir = layout.buildDirectory.dir('crafttweaker-playtest')
+    if (project.name == 'fabric') {
+        loom.runs.named('client') {
+            runDir = project.relativePath(gameDir.get().asFile)
+        }
+    } else {
+        neoForge.runs.named('client') {
+            gameDirectory.set(gameDir)
+        }
+    }
+    def examples = tasks.register('stageCraftTweakerExamples', Copy) {
+        from rootProject.file('examples/crafttweaker')
+        into gameDir.map { it.dir('scripts') }
+    }
+    tasks.named('runClient') {
+        dependsOn examples
+    }
+}

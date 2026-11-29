@@ -35,3 +35,5 @@ tasks.named('jar', Jar) {
 tasks.named('remapJar') {
     archiveFileName = "stepforward-${project.version}-${minecraft_version}-fabric.jar"
 }
+
+apply from: rootProject.file('gradle/crafttweaker.gradle')
