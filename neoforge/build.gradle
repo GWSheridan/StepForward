@@ -31,3 +31,7 @@ if (providers.gradleProperty('testKubeJs').isPresent()) {
 }
 
 apply from: rootProject.file('gradle/crafttweaker.gradle')
+
+if (providers.gradleProperty('testFtbQuests').isPresent()) {
+    apply from: rootProject.file('gradle/ftb-quests-test.gradle')
+}

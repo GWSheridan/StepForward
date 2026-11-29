@@ -27,6 +27,9 @@ gradle.projectsEvaluated {
         }
         loader.tasks.named('runClient') {
             jvmArgs '-Dstepforward.firstSpawnTest=true'
+            if (rootProject.hasProperty('verifyFtbQuestsAbsent')) {
+                jvmArgs '-Dstepforward.verifyFtbQuestsAbsent=true'
+            }
             if (rootProject.hasProperty('testMomentum')) {
                 jvmArgs '-Dstepforward.momentumTest=true'
             }

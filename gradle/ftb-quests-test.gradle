@@ -1,0 +1,62 @@
+sourceSets.main.java.srcDir rootProject.file('common/src/ftbQuestsTest/java')
+
+repositories {
+    maven {
+        url = 'https://maven.ftb.dev/releases'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+def fabric = project.name == 'fabric'
+def mods = [
+    "dev.ftb.mods:ftb-quests-${project.name}:2101.1.39",
+    "dev.ftb.mods:ftb-library-${project.name}:2101.1.40",
+    "dev.ftb.mods:ftb-teams-${project.name}:2101.1.9",
+    "dev.architectury:architectury-${project.name}:13.0.11"
+]
+dependencies {
+    mods.each { mod ->
+        add(fabric ? 'modImplementation' : 'implementation', mod) { transitive = false }
+    }
+    if (fabric) {
+        // Loom omits the published mods' nested libraries from the development run.
+        modImplementation('teamreborn:energy:4.1.0') { transitive = false }
+        runtimeOnly 'org.glavo:webp:0.2.0'
+    }
+}
+
+def gameDir = layout.buildDirectory.dir('ftb-quests-playtest')
+if (fabric) {
+    loom.runs.named('client') { runDir = project.relativePath(gameDir.get().asFile) }
+} else {
+    neoForge.runs.named('client') { gameDirectory.set(gameDir) }
+}
+
+def stageChapter = tasks.register('stageFtbQuestsChapter', Copy) {
+    def chapters = 'config/ftbquests/quests/chapters'
+    from rootProject.file("examples/ftb-quests/${chapters}")
+    into gameDir.map { it.dir(chapters) }
+}
+def reopen = providers.gradleProperty('verifyFtbQuestSave').isPresent()
+tasks.named('runClient') {
+    if (!reopen) {
+        dependsOn stageChapter
+    }
+    jvmArgs "-Dstepforward.ftbQuestReopen=${reopen}"
+    if (providers.gradleProperty('captureProof').isPresent()) {
+        jvmArgs '-Dstepforward.captureProof=true'
+    }
+}
+
+tasks.named('processResources') {
+    inputs.dir(rootProject.file('common/src/ftbQuestsTest/java'))
+    filesMatching('stepforward.mixins.json') {
+        filter { line ->
+            line.replace('"client.LocalPlayerMixin"', '"client.LocalPlayerMixin", "client.FtbQuestsProbe"')
+        }
+    }
+}

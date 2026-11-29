@@ -104,6 +104,14 @@ abstract class FirstSpawnClient {
                 return;
             }
             stepforward$created = true;
+            if (Boolean.getBoolean("stepforward.verifyFtbQuestsAbsent")) {
+                try {
+                    Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile", false, getClass().getClassLoader());
+                    throw new IllegalStateException("FTB Quests was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS ftb_quests_absent");
+                }
+            }
             game.options.pauseOnLostFocus = false;
             game.options.renderDistance().set(4);
             game.options.simulationDistance().set(5);

@@ -70,6 +70,8 @@ NeoForge modpacks can use optional KubeJS scripts to register traction and read 
 
 NeoForge and Fabric packs can script Assembly Station recipes and Workbench upgrades with CraftTweaker. [CraftTweaker guide](docs/crafttweaker.md)
 
+NeoForge and Fabric packs can import an FTB Quests chapter for Kinetic and Ascendant gear. [FTB Quests guide](docs/ftb-quests.md)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

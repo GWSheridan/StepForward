@@ -1,0 +1,67 @@
+{
+	id: "53E1ADA092934B6B"
+	filename: "stepforward_gear"
+	group: ""
+	title: "Step Forward"
+	subtitle: ["Collect kinetic gear and assemble the first piece of the Ascendant Exosuit."]
+	icon: { id: "stepforward:kinetic_core", count: 1 }
+	progression_mode: "linear"
+	consume_items: false
+	quests: [
+		{
+			id: "6946DAF262954530"
+			title: "Kinetic Core"
+			description: ["Craft a Kinetic Core. In worlds with Kinetic Energy enabled, a Kinetic Charger can move your available energy into the core."]
+			x: 0.0d
+			y: 0.0d
+			tasks: [{
+				id: "4D0E8565BC9343B9"
+				type: "item"
+				item: { id: "stepforward:kinetic_core", count: 1 }
+				consume_items: false
+			}]
+		}
+		{
+			id: "30E2B13634674245"
+			title: "Kinetic Boots"
+			description: ["Use a Kinetic Core to craft Kinetic Boots. The boots add step height and fall protection when the world's equipment perks are enabled."]
+			dependencies: ["6946DAF262954530"]
+			x: 1.75d
+			y: 0.0d
+			tasks: [{
+				id: "2C92F6827E834BA7"
+				type: "item"
+				item: { id: "stepforward:kinetic_boots", count: 1 }
+				consume_items: false
+			}]
+		}
+		{
+			id: "063D17EB65FE4710"
+			title: "Ascendant Matrix"
+			description: ["Make an Ascendant Matrix at the Ascendant Assembly Station. The Matrix is used to assemble an Ascendant Chestplate."]
+			dependencies: ["30E2B13634674245"]
+			x: 3.5d
+			y: 0.0d
+			tasks: [{
+				id: "6271C0ECEB444D13"
+				type: "item"
+				item: { id: "stepforward:ascendant_matrix", count: 1 }
+				consume_items: false
+			}]
+		}
+		{
+			id: "4A2DC89B29A74FB4"
+			title: "Ascendant Chestplate"
+			description: ["Use the Matrix at the Ascendant Assembly Station to make an Ascendant Chestplate. The chestplate reduces movement ability costs in worlds with Kinetic Energy enabled."]
+			dependencies: ["063D17EB65FE4710"]
+			x: 5.25d
+			y: 0.0d
+			tasks: [{
+				id: "6DA294771B4A4EE3"
+				type: "item"
+				item: { id: "stepforward:ascendant_chestplate", count: 1 }
+				consume_items: false
+			}]
+		}
+	]
+}
