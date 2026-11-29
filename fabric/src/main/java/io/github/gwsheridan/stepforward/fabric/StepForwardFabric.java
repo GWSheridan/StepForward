@@ -95,10 +95,16 @@ public final class StepForwardFabric implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StepNetwork.AbilityIntent.TYPE, (intent, context) ->
             AbilityMovement.tryActivate(context.player(), intent.ability()));
-        if (FabricLoader.getInstance().isModLoaded("accessories")) {
+        var loader = FabricLoader.getInstance();
+        boolean hasAccessories = loader.isModLoaded("accessories");
+        boolean hasTrinkets = loader.isModLoaded("trinkets");
+        if (hasAccessories || hasTrinkets) {
             PayloadTypeRegistry.playC2S().register(StepNetwork.EquippedCoreIntent.TYPE, StepNetwork.EquippedCoreIntent.CODEC);
             ServerPlayNetworking.registerGlobalReceiver(StepNetwork.EquippedCoreIntent.TYPE, (intent, context) ->
-                EquippedCore.use(context.player(), intent.charge(), AccessoriesCore::find));
+                EquippedCore.use(context.player(), intent.charge(), player -> {
+                    var accessory = hasAccessories ? AccessoriesCore.find(player) : null;
+                    return accessory == null && hasTrinkets ? TrinketsCore.find(player) : accessory;
+                }));
         }
         ServerLifecycleEvents.SERVER_STARTING.register(StepServer::start);
         ServerLifecycleEvents.SERVER_STOPPED.register(StepServer::stop);

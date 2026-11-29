@@ -11,6 +11,8 @@ gradle.projectsEvaluated {
         def curios = loader.name == 'neoforge' && rootProject.hasProperty('testCurios')
         def accessories = loader.name != 'forge' && rootProject.hasProperty('testAccessories')
         def accessoriesWithCurios = loader.name == 'neoforge' && rootProject.hasProperty('testAccessoriesWithCurios')
+        def trinkets = loader.name == 'fabric' && rootProject.hasProperty('testTrinkets')
+        def trinketsWithAccessories = loader.name == 'fabric' && rootProject.hasProperty('testTrinketsWithAccessories')
         def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei || emi
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
@@ -30,6 +32,12 @@ gradle.projectsEvaluated {
         }
         if (accessoriesWithCurios) {
             loader.sourceSets.main.java.srcDir(loader.file('src/accessoriesCoexistTest/java'))
+        }
+        if (trinkets || trinketsWithAccessories) {
+            loader.sourceSets.main.java.srcDir(loader.file('src/trinketsTest/java'))
+        }
+        if (trinketsWithAccessories) {
+            loader.sourceSets.main.java.srcDir(loader.file('src/trinketsCoexistTest/java'))
         }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -62,7 +70,14 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('verifyAccessoriesAbsent')) {
                 jvmArgs '-Dstepforward.verifyAccessoriesAbsent=true'
             }
-            if (accessoriesWithCurios) {
+            if (rootProject.hasProperty('verifyTrinketsAbsent')) {
+                jvmArgs '-Dstepforward.verifyTrinketsAbsent=true'
+            }
+            if (trinketsWithAccessories) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.TrinketsWithAccessoriesPlaytest'
+            } else if (trinkets) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.TrinketsPlaytest'
+            } else if (accessoriesWithCurios) {
                 jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.AccessoriesWithCuriosPlaytest'
             } else if (accessories) {
                 jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.AccessoriesPlaytest'

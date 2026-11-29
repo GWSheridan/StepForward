@@ -35,7 +35,8 @@ public final class StepForwardFabricClient implements ClientModInitializer {
             (state, context) -> StepAssist.acceptHud(state));
         AbilityKeys.install(KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
         KineticHud.registerKey(KeyBindingHelper::registerKeyBinding);
-        if (FabricLoader.getInstance().isModLoaded("accessories")) {
+        var loader = FabricLoader.getInstance();
+        if (loader.isModLoaded("accessories") || loader.isModLoaded("trinkets")) {
             EquippedCoreKeys.install(KeyBindingHelper::registerKeyBinding, intent -> {
                 if (ClientPlayNetworking.canSend(StepNetwork.EquippedCoreIntent.TYPE)) {
                     ClientPlayNetworking.send(intent);

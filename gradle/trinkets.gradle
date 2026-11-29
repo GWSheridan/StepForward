@@ -1,0 +1,29 @@
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'trinkets' }
+    }
+    maven {
+        url = 'https://maven.ladysnake.org/releases'
+        content { includeGroup 'org.ladysnake.cardinal-components-api' }
+    }
+}
+
+def testWithAccessories = providers.gradleProperty('testTrinketsWithAccessories').isPresent()
+def testTrinkets = testWithAccessories || providers.gradleProperty('testTrinkets').isPresent()
+def trinkets = 'maven.modrinth:trinkets:JagCscwi' // Trinkets 3.10.0 for Minecraft 1.21.1
+def components = 'org.ladysnake.cardinal-components-api'
+dependencies {
+    def scope = testTrinkets ? 'modImplementation' : 'modCompileOnly'
+    add(scope, trinkets) { transitive = false }
+    add(scope, "${components}:cardinal-components-base:6.1.0") { transitive = false }
+    if (testTrinkets) {
+        // Loom strips the bundled component mods from the development JAR.
+        modLocalRuntime("${components}:cardinal-components-entity:6.1.0") { transitive = false }
+    }
+}
+
+if (testTrinkets) {
+    def gameDir = layout.buildDirectory.dir(testWithAccessories ? 'trinkets-accessories-playtest' : 'trinkets-playtest')
+    loom.runs.named('client') { runDir = project.relativePath(gameDir.get().asFile) }
+}

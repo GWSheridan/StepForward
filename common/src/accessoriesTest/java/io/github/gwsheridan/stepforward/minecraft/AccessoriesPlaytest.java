@@ -16,11 +16,11 @@ import net.minecraft.world.item.ItemStack;
 
 public final class AccessoriesPlaytest extends EquippedCorePlaytest {
     public AccessoriesPlaytest(Minecraft game) {
-        super(game, "accessories");
+        super(game, "accessories", "charm");
     }
 
     @Override
-    protected void validateCharmSlot(ServerPlayer player, ItemStack core) {
+    protected void validateSlot(ServerPlayer player, ItemStack core) {
         require(AccessoriesAPI.canInsertIntoSlot(core, SlotReference.of(player, EquippedCore.CHARM, 0)),
             "Accessories accepts a Core in the default Charm slot");
     }

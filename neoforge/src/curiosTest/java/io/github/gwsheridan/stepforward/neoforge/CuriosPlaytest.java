@@ -14,11 +14,11 @@ import top.theillusivec4.curios.common.network.client.CPacketOpenCurios;
 
 public final class CuriosPlaytest extends EquippedCorePlaytest {
     public CuriosPlaytest(Minecraft game) {
-        super(game, "curios");
+        super(game, "curios", "charm");
     }
 
     @Override
-    protected void validateCharmSlot(ServerPlayer player, ItemStack core) {
+    protected void validateSlot(ServerPlayer player, ItemStack core) {
         var stacks = CuriosApi.getCuriosInventory(player).orElseThrow().getStacksHandler(EquippedCore.CHARM)
             .orElseThrow().getStacks();
         require(stacks.getSlots() == 1 && stacks.isItemValid(0, core), "Curios accepts a Core in the default Charm slot");

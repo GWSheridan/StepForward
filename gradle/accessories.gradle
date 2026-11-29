@@ -14,9 +14,10 @@ repositories {
 def fabric = project.name == 'fabric'
 def testAccessories = providers.gradleProperty('testAccessories').isPresent()
 def testWithCurios = !fabric && providers.gradleProperty('testAccessoriesWithCurios').isPresent()
+def testWithTrinkets = fabric && providers.gradleProperty('testTrinketsWithAccessories').isPresent()
 def accessories = "io.wispforest:accessories-${project.name}:${accessories_version}"
 dependencies {
-    if (testAccessories || testWithCurios) {
+    if (testAccessories || testWithCurios || testWithTrinkets) {
         add(fabric ? 'modImplementation' : 'implementation', accessories) { transitive = false }
         if (fabric) {
             modLocalRuntime('io.wispforest:owo-lib:0.12.15.4+1.21') { transitive = false }

@@ -76,6 +76,8 @@ NeoForge players can charge and discharge a Kinetic Core equipped in a Curios Ch
 
 NeoForge and Fabric players can use the same equipped Core controls in an Accessories Charm slot. [Accessories controls](docs/modpack-support.md#accessories)
 
+Fabric players can also equip a Kinetic Core in a Trinkets Necklace slot. [Trinkets controls](docs/modpack-support.md#trinkets)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

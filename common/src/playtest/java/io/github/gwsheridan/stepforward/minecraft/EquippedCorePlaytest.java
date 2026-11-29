@@ -39,6 +39,7 @@ public abstract class EquippedCorePlaytest implements Runnable {
 
     private final Minecraft game;
     private final String integration;
+    private final String slotName;
     private final String world;
     private final java.util.UUID playerId;
     private Stage stage = Stage.PREPARE;
@@ -46,14 +47,15 @@ public abstract class EquippedCorePlaytest implements Runnable {
     private int stageTicks;
     private int transferIndex;
 
-    protected EquippedCorePlaytest(Minecraft game, String integration) {
+    protected EquippedCorePlaytest(Minecraft game, String integration, String slotName) {
         this.game = game;
         this.integration = integration;
+        this.slotName = slotName;
         playerId = game.player.getUUID();
         world = game.getSingleplayerServer().getWorldPath(LevelResource.ROOT).normalize().getFileName().toString();
     }
 
-    protected abstract void validateCharmSlot(ServerPlayer player, ItemStack core);
+    protected abstract void validateSlot(ServerPlayer player, ItemStack core);
 
     protected abstract ItemStack equipped(Player player);
 
@@ -71,7 +73,7 @@ public abstract class EquippedCorePlaytest implements Runnable {
                 tag.putInt(CHARGE_DATA, 4000);
                 tag.putString("fixture", "preserved");
             });
-            validateCharmSlot(player, core);
+            validateSlot(player, core);
             player.getInventory().setItem(9, core);
         });
         openEquipment(game);
@@ -89,7 +91,7 @@ public abstract class EquippedCorePlaytest implements Runnable {
                     onServer(player -> require(charge(equipped(player)) == 4000 && inventoryCore(player).isEmpty(),
                         "equip moved the original stack out of inventory"));
                     game.player.closeContainer();
-                    pass("equip_in_charm");
+                    pass("equip_in_" + slotName);
                     advanceTo(Stage.TRANSFER);
                 }
             }

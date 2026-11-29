@@ -95,6 +95,18 @@ An equipped Core uses the same transfer limit, saved charge, emergency reserve, 
 ./gradlew -PverifyAccessoriesAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
 ```
 
+## Trinkets
+
+Install Trinkets for Minecraft 1.21.1 on Fabric and equip a Kinetic Core in the **Necklace** slot beside the chest armor slot. In multiplayer, install Trinkets on both the server and client. Press **V** to discharge, or sneak and press **V** to charge. Rebind **Use Equipped Kinetic Core** in Controls. [Trinkets downloads](https://modrinth.com/mod/trinkets/version/3.10.0)
+
+Transfers retain the standard limits, emergency reserve, and server feature toggles. Stored KE stays on the Core when it is unequipped. With both Accessories and Trinkets installed, each press uses one Core. The Accessories Charm slot takes priority when it holds a Kinetic Core.
+
+```sh
+./gradlew -PtestTrinkets -I gradle/first-spawn-test.gradle :fabric:runClient
+./gradlew -PtestTrinketsWithAccessories -I gradle/first-spawn-test.gradle :fabric:runClient
+./gradlew -PverifyTrinketsAbsent -PverifyAccessoriesAbsent -PverifyCuriosAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

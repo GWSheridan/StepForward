@@ -149,7 +149,16 @@ abstract class FirstSpawnClient {
                     System.out.println("STEP_FORWARD_TEST PASS accessories_absent");
                 }
             }
+            if (Boolean.getBoolean("stepforward.verifyTrinketsAbsent")) {
+                try {
+                    Class.forName("dev.emi.trinkets.api.TrinketsApi", false, getClass().getClassLoader());
+                    throw new IllegalStateException("Trinkets was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS trinkets_absent");
+                }
+            }
             if (Boolean.getBoolean("stepforward.verifyCuriosAbsent") && Boolean.getBoolean("stepforward.verifyAccessoriesAbsent")
+                && Boolean.getBoolean("stepforward.verifyTrinketsAbsent")
                 && Arrays.stream(game.options.keyMappings).anyMatch(key -> key.getName().equals("key.stepforward.curios_core"))) {
                 throw new IllegalStateException("The equipped Core key was registered without an accessory mod");
             }
