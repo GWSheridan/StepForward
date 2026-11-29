@@ -66,6 +66,8 @@ and Workbench installation costs and effects. [Modpack support guide](docs/modpa
 
 Add-ons can read player state and register custom Momentum surfaces. [Developer API guide](docs/developer-api.md)
 
+NeoForge modpacks can use optional KubeJS scripts to register traction and read player state. [KubeJS guide](docs/kubejs.md)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

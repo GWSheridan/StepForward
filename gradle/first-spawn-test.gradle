@@ -4,7 +4,8 @@ gradle.projectsEvaluated {
     }
     def target = rootProject.file('common/src/playtest/java')
     rootProject.subprojects.findAll { it.name in ['fabric', 'forge', 'neoforge'] }.each { loader ->
-        if (rootProject.hasProperty('testDeveloperApi')) {
+        def kubejs = loader.name == 'neoforge' && rootProject.hasProperty('testKubeJs')
+        if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
         }
         loader.sourceSets.main.java.srcDir(target)
@@ -65,8 +66,9 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('testPresets')) {
                 jvmArgs '-Dstepforward.presetTest=true'
             }
-            if (rootProject.hasProperty('testDeveloperApi')) {
+            if (rootProject.hasProperty('testDeveloperApi') || kubejs) {
                 jvmArgs '-Dstepforward.developerApiTest=true'
+                jvmArgs "-Dstepforward.kubejsTest=${kubejs}"
             }
             if (rootProject.hasProperty('testTechnologySpawn')) {
                 jvmArgs '-Dstepforward.technologySpawnTest=true'

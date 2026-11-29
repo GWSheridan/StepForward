@@ -25,3 +25,7 @@ neoForge {
         stepforward { sourceSet sourceSets.main }
     }
 }
+
+if (providers.gradleProperty('testKubeJs').isPresent()) {
+    apply from: rootProject.file('gradle/kubejs-test.gradle')
+}

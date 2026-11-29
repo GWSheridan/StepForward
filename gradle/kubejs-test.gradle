@@ -1,0 +1,26 @@
+repositories {
+    maven {
+        url = 'https://maven.latvian.dev/releases'
+        content { includeGroup 'dev.latvian.mods' }
+    }
+}
+
+dependencies {
+    // The distributed KubeJS JAR already includes its Jar-in-Jar dependencies.
+    runtimeOnly('dev.latvian.mods:kubejs-neoforge:2101.7.2-build.381') { transitive = false }
+    runtimeOnly('dev.latvian.mods:rhino:2101.2.7-build.81') { transitive = false }
+}
+
+def gameDir = layout.buildDirectory.dir('kubejs-playtest')
+neoForge.runs.named('client') {
+    gameDirectory.set(gameDir)
+}
+
+def examples = tasks.register('stageKubeJsExamples', Copy) {
+    from rootProject.file('examples/kubejs')
+    into gameDir.map { it.dir('kubejs') }
+}
+
+tasks.named('runClient') {
+    dependsOn examples
+}
