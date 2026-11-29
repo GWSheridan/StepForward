@@ -112,6 +112,14 @@ abstract class FirstSpawnClient {
                     System.out.println("STEP_FORWARD_TEST PASS ftb_quests_absent");
                 }
             }
+            if (Boolean.getBoolean("stepforward.verifyReiAbsent")) {
+                try {
+                    Class.forName("me.shedaniel.rei.api.client.plugins.REIClientPlugin", false, getClass().getClassLoader());
+                    throw new IllegalStateException("REI was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS rei_absent");
+                }
+            }
             game.options.pauseOnLostFocus = false;
             game.options.renderDistance().set(4);
             game.options.simulationDistance().set(5);

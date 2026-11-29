@@ -6,11 +6,15 @@ gradle.projectsEvaluated {
     rootProject.subprojects.findAll { it.name in ['fabric', 'forge', 'neoforge'] }.each { loader ->
         def kubejs = loader.name == 'neoforge' && rootProject.hasProperty('testKubeJs')
         def crafttweaker = loader.name != 'forge' && rootProject.hasProperty('testCraftTweaker')
-        def modpack = rootProject.hasProperty('testModpack') || crafttweaker
+        def rei = loader.name != 'forge' && rootProject.hasProperty('testRei')
+        def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
         }
         loader.sourceSets.main.java.srcDir(target)
+        if (rei) {
+            loader.sourceSets.main.java.srcDir(rootProject.file('common/src/reiTest/java'))
+        }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
                 filter { line ->
@@ -29,6 +33,9 @@ gradle.projectsEvaluated {
             jvmArgs '-Dstepforward.firstSpawnTest=true'
             if (rootProject.hasProperty('verifyFtbQuestsAbsent')) {
                 jvmArgs '-Dstepforward.verifyFtbQuestsAbsent=true'
+            }
+            if (rootProject.hasProperty('verifyReiAbsent')) {
+                jvmArgs '-Dstepforward.verifyReiAbsent=true'
             }
             if (rootProject.hasProperty('testMomentum')) {
                 jvmArgs '-Dstepforward.momentumTest=true'
@@ -68,6 +75,9 @@ gradle.projectsEvaluated {
                 jvmArgs "-Dstepforward.modpackFixture=${rootProject.file('common/src/playtest/resources/modpack')}"
                 jvmArgs "-Dstepforward.jeiTest=${rootProject.hasProperty('withJei')}"
                 jvmArgs "-Dstepforward.craftTweakerTest=${crafttweaker}"
+                if (rei) {
+                    jvmArgs '-Dstepforward.viewerPlaytest=io.github.gwsheridan.stepforward.minecraft.client.rei.ReiPlaytest'
+                }
             }
             if (rootProject.hasProperty('testPresets')) {
                 jvmArgs '-Dstepforward.presetTest=true'

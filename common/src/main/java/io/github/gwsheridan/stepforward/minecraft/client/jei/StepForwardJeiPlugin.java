@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.client.jei;
 
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
+import io.github.gwsheridan.stepforward.minecraft.client.StationRecipeViews;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
@@ -47,15 +48,10 @@ public final class StepForwardJeiPlugin implements IModPlugin {
         }
         var recipes = level.getRecipeManager();
         registration.addRecipes(ASSEMBLY, recipes.getAllRecipesFor(AssemblyRecipe.TYPE).stream()
-            .filter(holder -> holder.value().getIngredients().size() <= AssemblyMenu.INGREDIENTS)
-            .filter(holder -> holder.value().getResultItem(level.registryAccess()).isItemEnabled(level.enabledFeatures()))
+            .filter(holder -> StationRecipeViews.showsAssembly(holder.value(), level))
             .toList());
         registration.addRecipes(WORKBENCH, recipes.getAllRecipesFor(WorkbenchUpgradeRecipe.TYPE).stream()
-            .filter(holder -> {
-                var upgrade = holder.value();
-                // The Workbench resolves each module by its canonical recipe ID.
-                return upgrade.enabled() && upgrade == upgrade.upgrade().recipe(recipes);
-            })
+            .filter(StationRecipeViews::showsUpgrade)
             .toList());
     }
 }

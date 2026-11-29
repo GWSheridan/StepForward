@@ -1,0 +1,43 @@
+sourceSets.main.java.srcDir rootProject.file('common/src/rei/java')
+
+repositories {
+    maven {
+        url = 'https://maven.shedaniel.me/'
+        content {
+            includeGroup 'me.shedaniel'
+            includeGroup 'me.shedaniel.cloth'
+        }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+def fabric = project.name == 'fabric'
+def withRei = providers.gradleProperty('withRei').isPresent() || providers.gradleProperty('testRei').isPresent()
+def loader = project.name
+dependencies {
+    if (withRei) {
+        def developmentRuntime = fabric ? 'modImplementation' : 'implementation'
+        add(developmentRuntime, "me.shedaniel:RoughlyEnoughItems-${loader}:${rei_version}") { transitive = false }
+        add(developmentRuntime, "me.shedaniel.cloth:cloth-config-${loader}:15.0.130") { transitive = false }
+        add(developmentRuntime, "dev.architectury:architectury-${loader}:13.0.11") { transitive = false }
+        if (fabric) {
+            // Loom omits the nested libraries in these development dependencies.
+            implementation 'me.shedaniel.cloth:basic-math:0.6.1'
+            modLocalRuntime('me.shedaniel:error-notifier-fabric:1.0.11') { transitive = false }
+        }
+    } else {
+        add(fabric ? 'modCompileOnly' : 'compileOnly', "me.shedaniel:RoughlyEnoughItems-api-${loader}:${rei_version}")
+    }
+}
+
+if (withRei) {
+    def reiGameDir = layout.buildDirectory.dir('rei-playtest')
+    if (fabric) {
+        loom.runs.named('client') { runDir = project.relativePath(reiGameDir.get().asFile) }
+    } else {
+        neoForge.runs.named('client') { gameDirectory.set(reiGameDir) }
+    }
+}

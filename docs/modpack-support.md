@@ -42,6 +42,19 @@ Install JEI for Minecraft 1.21.1 on the client to browse Ascendant Assembly Stat
 
 The categories use the current world's recipes, including ingredient tags, installation costs, and effects. Datapack changes appear after `/reload`. JEI omits disabled or missing upgrade installations. A module's crafting recipe can still appear under its own category. Server settings control access to the stations and whether the world charges KE for installation.
 
+## Roughly Enough Items
+
+On NeoForge or Fabric, install REI for Minecraft 1.21.1 with its listed dependencies. Hover over the Ascendant Assembly Station or Kinetic Workbench in REI and press Show Uses (default `U`) to open the corresponding category. [REI downloads](https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items/files/all?version=1.21.1)
+
+REI displays Assembly inputs, including tag alternatives, and the Workbench's module, upgraded boots, KE installation cost, and effect. The displays refresh from the world's datapack on `/reload` and omit disabled or missing installations. Server settings still control station access and KE charges.
+
+Use the development playtests to check both categories before and after datapack reloads and to verify first-spawn stepping.
+
+```sh
+./gradlew -PtestRei -I gradle/first-spawn-test.gradle :neoforge:runClient :fabric:runClient
+./gradlew -PverifyReiAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

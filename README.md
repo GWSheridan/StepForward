@@ -61,8 +61,8 @@ world settings and `/reload` to apply datapack changes.
 Operators can set the world's defaults with `/stepforward preset classic`,
 `/stepforward preset vanilla-plus`, or `/stepforward preset technology`.
 Explicit world settings keep precedence when switching presets.
-Optional Just Enough Items support shows the world's Assembly Station recipes
-and Workbench installation costs and effects. [Modpack support guide](docs/modpack-support.md)
+Optional Just Enough Items support and Roughly Enough Items support show the world's Assembly Station
+recipes and Workbench installation costs and effects. REI is available on NeoForge and Fabric. [Modpack support guide](docs/modpack-support.md)
 
 Add-ons can read player state and register custom Momentum surfaces. [Developer API guide](docs/developer-api.md)
 

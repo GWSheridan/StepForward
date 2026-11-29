@@ -37,6 +37,7 @@ tasks.named('remapJar') {
 }
 
 apply from: rootProject.file('gradle/crafttweaker.gradle')
+apply from: rootProject.file('gradle/rei.gradle')
 
 if (providers.gradleProperty('testFtbQuests').isPresent()) {
     apply from: rootProject.file('gradle/ftb-quests-test.gradle')

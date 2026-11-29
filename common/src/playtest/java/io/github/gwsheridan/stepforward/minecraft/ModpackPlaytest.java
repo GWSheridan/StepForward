@@ -41,6 +41,7 @@ public final class ModpackPlaytest {
     private static final boolean CRAFT_TWEAKER = Boolean.getBoolean("stepforward.craftTweakerTest");
     private static final String PACK = "file/stepforward-pack-test";
     private static final String STRENGTH_PATH = "data/stepforward/recipe/workbench/step_height.json";
+    private static final String ASSEMBLY_TAG_PATH = "data/stepforward/tags/item/assembly_test_materials.json";
     private static final KineticUpgrade STEP = KineticUpgrade.STEP_HEIGHT;
     private static final KineticUpgrade IMPACT = KineticUpgrade.IMPACT_ABSORPTION;
     private static final KineticUpgrade EFFICIENCY = KineticUpgrade.ENERGY_EFFICIENCY;
@@ -55,6 +56,7 @@ public final class ModpackPlaytest {
 
     private final MinecraftServer server;
     private final int floor;
+    private final ViewerPlaytest viewer;
     private CompletableFuture<Void> reload;
     private int stage;
     private int ticks;
@@ -80,24 +82,29 @@ public final class ModpackPlaytest {
         }
         server = game.getSingleplayerServer();
         floor = player.level().getMinBuildHeight() + 4;
-        if (server != null) {
-            reload = server.submit(() -> {
-                if (!CRAFT_TWEAKER) {
-                    copyPack();
-                }
-                write(config("stepforward-energy.properties"), "enabled=true\nenergy-per-block=0\nemergency-reserve=2\n");
-                var joining = server.getPlayerList().getPlayer(player.getUUID());
-                int initialCost = STEP.recipe(server.getRecipeManager()).installationKe();
-                require(initialCost == (CRAFT_TWEAKER ? 7 : 4), "initial installation cost was " + initialCost);
-                reloadSettings();
-                for (Station station : STATIONS) {
-                    joining.serverLevel().setBlockAndUpdate(station.position(floor),
-                        BuiltInRegistries.BLOCK.get(station.block()).defaultBlockState());
-                }
-                joining.connection.teleport(0.5, floor, -6, 180, 0);
-                return CRAFT_TWEAKER ? CompletableFuture.<Void>completedFuture(null) : reloadPack();
-            }).thenCompose(Function.identity());
+        viewer = loadViewerPlaytest();
+        if (server != null && viewer == null) {
+            startIntegrated(player);
         }
+    }
+
+    private void startIntegrated(LocalPlayer player) {
+        reload = server.submit(() -> {
+            if (!CRAFT_TWEAKER) {
+                copyPack();
+            }
+            write(config("stepforward-energy.properties"), "enabled=true\nenergy-per-block=0\nemergency-reserve=2\n");
+            var joining = server.getPlayerList().getPlayer(player.getUUID());
+            int initialCost = STEP.recipe(server.getRecipeManager()).installationKe();
+            require(initialCost == (CRAFT_TWEAKER ? 7 : 4), "initial installation cost was " + initialCost);
+            reloadSettings();
+            for (Station station : STATIONS) {
+                joining.serverLevel().setBlockAndUpdate(station.position(floor),
+                    BuiltInRegistries.BLOCK.get(station.block()).defaultBlockState());
+            }
+            joining.connection.teleport(0.5, floor, -6, 180, 0);
+            return CRAFT_TWEAKER ? CompletableFuture.<Void>completedFuture(null) : reloadPack();
+        }).thenCompose(Function.identity());
     }
 
     public void tick(Minecraft game, LocalPlayer player) {
@@ -107,6 +114,13 @@ public final class ModpackPlaytest {
         require(++ticks < 540, "timed out at stage " + stage);
         if (server == null) {
             dedicated(game, player);
+            return;
+        }
+        if (reload == null) {
+            if (viewer.checkDefaults()) {
+                startIntegrated(player);
+                ticks = 0;
+            }
             return;
         }
         if (!reload.isDone()) {
@@ -123,6 +137,9 @@ public final class ModpackPlaytest {
             return;
         }
         if (Boolean.getBoolean("stepforward.jeiTest") && !JeiPlaytest.check(game, expectedCost, expectedStrength)) {
+            return;
+        }
+        if (viewer != null && !viewer.check(game, stage, expectedCost, expectedStrength)) {
             return;
         }
         var playerId = player.getUUID();
@@ -144,6 +161,11 @@ public final class ModpackPlaytest {
                 write(packPath().resolve(STRENGTH_PATH), """
                     {"type":"stepforward:workbench_upgrade","upgrade":"step_height","installation_ke":9,"strength":30}
                     """);
+                if (viewer != null) {
+                    write(packPath().resolve(ASSEMBLY_TAG_PATH), """
+                        {"replace":true,"values":["minecraft:echo_shard"]}
+                        """);
+                }
                 return reloadPack();
             }).thenCompose(Function.identity());
             stage = 1;
@@ -154,6 +176,24 @@ public final class ModpackPlaytest {
             finish(game, source + " reload=7/50->9/30 calibration=20/50 "
                 + "legacy=true station_toggles=5 held_core=true equipment_reversible=true");
         }
+    }
+
+    private static ViewerPlaytest loadViewerPlaytest() {
+        String type = System.getProperty("stepforward.viewerPlaytest");
+        if (type == null) {
+            return null;
+        }
+        try {
+            return Class.forName(type).asSubclass(ViewerPlaytest.class).getConstructor().newInstance();
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not start the recipe viewer playtest", exception);
+        }
+    }
+
+    public interface ViewerPlaytest {
+        boolean checkDefaults();
+
+        boolean check(Minecraft game, int stage, int expectedCost, int expectedStrength);
     }
 
     private void dedicated(Minecraft game, LocalPlayer player) {
