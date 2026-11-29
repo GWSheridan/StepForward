@@ -1,0 +1,21 @@
+repositories {
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+}
+
+def curios = "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+def testCurios = providers.gradleProperty('testCurios').isPresent()
+dependencies {
+    if (testCurios) {
+        implementation(curios) { transitive = false }
+    } else {
+        compileOnly("${curios}:api") { transitive = false }
+    }
+}
+
+if (testCurios) {
+    def curiosGameDir = layout.buildDirectory.dir('curios-playtest')
+    neoForge.runs.named('client') { gameDirectory.set(curiosGameDir) }
+}

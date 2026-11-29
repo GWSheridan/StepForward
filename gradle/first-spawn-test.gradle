@@ -8,6 +8,7 @@ gradle.projectsEvaluated {
         def crafttweaker = loader.name != 'forge' && rootProject.hasProperty('testCraftTweaker')
         def rei = loader.name != 'forge' && rootProject.hasProperty('testRei')
         def emi = loader.name != 'forge' && rootProject.hasProperty('testEmi')
+        def curios = loader.name == 'neoforge' && rootProject.hasProperty('testCurios')
         def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei || emi
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
@@ -18,6 +19,9 @@ gradle.projectsEvaluated {
         }
         if (emi) {
             loader.sourceSets.main.java.srcDir(rootProject.file('common/src/emiTest/java'))
+        }
+        if (curios) {
+            loader.sourceSets.main.java.srcDir(loader.file('src/curiosTest/java'))
         }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -43,6 +47,12 @@ gradle.projectsEvaluated {
             }
             if (rootProject.hasProperty('verifyEmiAbsent')) {
                 jvmArgs '-Dstepforward.verifyEmiAbsent=true'
+            }
+            if (rootProject.hasProperty('verifyCuriosAbsent')) {
+                jvmArgs '-Dstepforward.verifyCuriosAbsent=true'
+            }
+            if (curios) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.neoforge.CuriosPlaytest'
             }
             if (rootProject.hasProperty('testMomentum')) {
                 jvmArgs '-Dstepforward.momentumTest=true'

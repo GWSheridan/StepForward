@@ -33,6 +33,7 @@ if (providers.gradleProperty('testKubeJs').isPresent()) {
 apply from: rootProject.file('gradle/crafttweaker.gradle')
 apply from: rootProject.file('gradle/rei.gradle')
 apply from: rootProject.file('gradle/emi.gradle')
+apply from: rootProject.file('gradle/curios.gradle')
 
 if (providers.gradleProperty('testFtbQuests').isPresent()) {
     apply from: rootProject.file('gradle/ftb-quests-test.gradle')

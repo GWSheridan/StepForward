@@ -68,6 +68,19 @@ Use these development playtests to check both displays across datapack reloads a
 ./gradlew -PverifyEmiAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
 ```
 
+## Curios
+
+Install Curios for Minecraft 1.21.1 on NeoForge and equip a Kinetic Core in a **Charm** slot. In multiplayer, install Curios on the server and client. Press **V** to discharge the equipped Core into your KE balance, or sneak and press **V** to charge it. Rebind **Use Equipped Kinetic Core** in the Step Forward section of Controls. [Curios downloads](https://www.curseforge.com/minecraft/mc-mods/curios/files/all?page=1&version=1.21.1)
+
+Each use transfers up to 10 KE within the Core and player capacity limits. Charging protects the player's emergency reserve, and saved charge travels with the Core when you unequip it. The key targets the first active Charm slot containing a Kinetic Core. Transfers require Kinetic Energy, `technology.enabled`, and `core.enabled` on the server.
+
+The Curios playtest covers its inventory screen, the equipped transfer key, server settings, and saving and reopening a world with the Core equipped.
+
+```sh
+./gradlew -PtestCurios -I gradle/first-spawn-test.gradle :neoforge:runClient
+./gradlew -PverifyCuriosAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

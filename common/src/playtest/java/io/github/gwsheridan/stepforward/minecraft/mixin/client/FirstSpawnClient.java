@@ -91,6 +91,7 @@ abstract class FirstSpawnClient {
     @Unique private ModpackPlaytest stepforward$modpack;
     @Unique private PresetPlaytest stepforward$presets;
     @Unique private DeveloperApiPlaytest stepforward$developerApi;
+    @Unique private Runnable stepforward$followup;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void stepforward$runTest(CallbackInfo callback) {
@@ -98,6 +99,10 @@ abstract class FirstSpawnClient {
             return;
         }
         Minecraft game = (Minecraft) (Object) this;
+        if (stepforward$followup != null) {
+            stepforward$followup.run();
+            return;
+        }
         String chargerRole = System.getProperty("stepforward.chargerRole", "");
         if (!stepforward$created) {
             if (!game.isGameLoadFinished() || game.getOverlay() != null) {
@@ -126,6 +131,17 @@ abstract class FirstSpawnClient {
                     throw new IllegalStateException("EMI was installed in the baseline playtest");
                 } catch (ClassNotFoundException expected) {
                     System.out.println("STEP_FORWARD_TEST PASS emi_absent");
+                }
+            }
+            if (Boolean.getBoolean("stepforward.verifyCuriosAbsent")) {
+                try {
+                    Class.forName("top.theillusivec4.curios.api.CuriosApi", false, getClass().getClassLoader());
+                    throw new IllegalStateException("Curios was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    if (Arrays.stream(game.options.keyMappings).anyMatch(key -> key.getName().equals("key.stepforward.curios_core"))) {
+                        throw new IllegalStateException("The equipped Core key was registered without Curios");
+                    }
+                    System.out.println("STEP_FORWARD_TEST PASS curios_absent");
                 }
             }
             game.options.pauseOnLostFocus = false;
@@ -371,7 +387,15 @@ abstract class FirstSpawnClient {
                     server.submit(() -> stepforward$checkCore(server.getPlayerList().getPlayer(playerId))).join();
                     System.out.println("STEP_FORWARD_TEST PASS kinetic_core_transfer_conserves_energy");
                 }
-                if (Boolean.getBoolean("stepforward.workbenchTest") || Boolean.getBoolean("stepforward.disableWorkbench")) {
+                String followup = System.getProperty("stepforward.firstSpawnFollowup");
+                if (followup != null) {
+                    try {
+                        stepforward$followup = Class.forName(followup).asSubclass(Runnable.class)
+                            .getConstructor(Minecraft.class).newInstance(game);
+                    } catch (ReflectiveOperationException exception) {
+                        throw new IllegalStateException("Could not start the first-spawn follow-up playtest", exception);
+                    }
+                } else if (Boolean.getBoolean("stepforward.workbenchTest") || Boolean.getBoolean("stepforward.disableWorkbench")) {
                     stepforward$workbench = new WorkbenchPlaytest(game, player);
                 } else if (Boolean.getBoolean("stepforward.chargerTest")) {
                     stepforward$charger = new ChargerPlaytest(game, player);

@@ -72,6 +72,8 @@ NeoForge and Fabric packs can script Assembly Station recipes and Workbench upgr
 
 NeoForge and Fabric packs can import an FTB Quests chapter for Kinetic and Ascendant gear. [FTB Quests guide](docs/ftb-quests.md)
 
+NeoForge players can charge and discharge a Kinetic Core equipped in a Curios Charm slot. [Curios controls](docs/modpack-support.md#curios)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

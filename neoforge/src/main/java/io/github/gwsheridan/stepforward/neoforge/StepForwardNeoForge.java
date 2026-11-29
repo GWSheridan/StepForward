@@ -100,8 +100,15 @@ public final class StepForwardNeoForge {
                     AbilityMovement.tryActivate(player, intent.ability());
                 }
             }));
+        boolean hasCurios = ModList.get().isLoaded("curios");
+        if (hasCurios) {
+            modBus.addListener(CuriosCore::registerPayload);
+        }
         if (distribution == Dist.CLIENT) {
             StepForwardNeoForgeClient.install(modBus);
+            if (hasCurios) {
+                CuriosCoreClient.install(modBus);
+            }
         }
         IEventBus events = NeoForge.EVENT_BUS;
         events.addListener((ServerAboutToStartEvent event) -> StepServer.start(event.getServer()));

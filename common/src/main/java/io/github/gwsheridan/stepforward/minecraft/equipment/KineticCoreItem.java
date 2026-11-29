@@ -19,7 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
-final class KineticCoreItem extends Item {
+public final class KineticCoreItem extends Item {
     static final int CAPACITY = 50 * EnergyProfile.UNITS_PER_KE;
     private static final int MAXIMUM_TRANSFER = 10 * EnergyProfile.UNITS_PER_KE;
     private static final String STORED_ENERGY = "stepforward_energy_milli";
@@ -34,17 +34,21 @@ final class KineticCoreItem extends Item {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
-        var policy = KineticEnergy.policy(serverPlayer);
-        if (!StepServer.technologyEnabled(serverPlayer, Feature.CORE)) {
+        return transfer(serverPlayer, stack, player.isShiftKeyDown())
+            ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
+    }
+
+    public boolean transfer(ServerPlayer player, ItemStack stack, boolean charging) {
+        if (!StepServer.technologyEnabled(player, Feature.CORE)) {
             player.displayClientMessage(Component.translatable("stepforward.technology.core_disabled"), true);
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
+        var policy = KineticEnergy.policy(player);
         if (!policy.enabled()) {
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
         var energy = ((StepPlayer) player).stepforward$energy();
         int transferred;
-        boolean charging = player.isShiftKeyDown();
         if (charging) {
             transferred = chargeFromPlayer(stack, energy, policy, MAXIMUM_TRANSFER);
         } else {
@@ -55,12 +59,12 @@ final class KineticCoreItem extends Item {
             }
         }
         if (transferred == 0) {
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
         player.getCooldowns().addCooldown(this, 5);
         player.displayClientMessage(Component.translatable(charging ? "item.stepforward.kinetic_core.charged"
             : "item.stepforward.kinetic_core.discharged", format(transferred)), true);
-        return InteractionResultHolder.consume(stack);
+        return true;
     }
 
     @Override
