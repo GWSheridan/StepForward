@@ -13,6 +13,7 @@ gradle.projectsEvaluated {
         def accessoriesWithCurios = loader.name == 'neoforge' && rootProject.hasProperty('testAccessoriesWithCurios')
         def trinkets = loader.name == 'fabric' && rootProject.hasProperty('testTrinkets')
         def trinketsWithAccessories = loader.name == 'fabric' && rootProject.hasProperty('testTrinketsWithAccessories')
+        def externalEnergy = rootProject.hasProperty('testExternalEnergy')
         def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei || emi
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
@@ -38,6 +39,9 @@ gradle.projectsEvaluated {
         }
         if (trinketsWithAccessories) {
             loader.sourceSets.main.java.srcDir(loader.file('src/trinketsCoexistTest/java'))
+        }
+        if (externalEnergy) {
+            loader.sourceSets.main.java.srcDir(loader.file('src/externalEnergyTest/java'))
         }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -73,7 +77,12 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('verifyTrinketsAbsent')) {
                 jvmArgs '-Dstepforward.verifyTrinketsAbsent=true'
             }
-            if (trinketsWithAccessories) {
+            if (rootProject.hasProperty('verifyExternalEnergyApiAbsent')) {
+                jvmArgs '-Dstepforward.verifyExternalEnergyApiAbsent=true'
+            }
+            if (externalEnergy) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.ExternalEnergyPlaytest'
+            } else if (trinketsWithAccessories) {
                 jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.TrinketsWithAccessoriesPlaytest'
             } else if (trinkets) {
                 jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.TrinketsPlaytest'

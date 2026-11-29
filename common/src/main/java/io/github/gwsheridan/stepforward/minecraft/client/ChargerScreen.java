@@ -6,6 +6,7 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.ChargerMenu;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,8 @@ public final class ChargerScreen extends AbstractContainerScreen<ChargerMenu> {
     private static final int SECONDARY_COLOR = 0xffa5bcc7;
     private static final int METER_WIDTH = 144;
     private Button charge;
+    private Button external;
+    private int externalTooltipUnits;
 
     public ChargerScreen(ChargerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -31,12 +34,31 @@ public final class ChargerScreen extends AbstractContainerScreen<ChargerMenu> {
         charge = addRenderableWidget(new ConfirmedActionButton(leftPos + 26, topPos + 76, 184, 20,
             Component.translatable("charger.stepforward.charge"),
             button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChargerMenu.CHARGE)));
+        external = addRenderableWidget(new ConfirmedActionButton(leftPos + 120, topPos + 76, 90, 20,
+            Component.translatable("charger.stepforward.external"),
+            button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChargerMenu.EXTERNAL_CHARGE)));
+        external.visible = false;
+        externalTooltipUnits = -1;
         containerTick();
     }
 
     @Override
     protected void containerTick() {
-        charge.active = menu.getSlot(ChargerMenu.CORE).hasItem() && menu.transferableUnits() > 0;
+        boolean hasCore = menu.getSlot(ChargerMenu.CORE).hasItem();
+        int externalUnits = menu.externalTransferableUnits();
+        boolean showExternal = externalUnits >= 0;
+        if (external.visible != showExternal) {
+            charge.setWidth(showExternal ? 90 : 184);
+            charge.setMessage(Component.translatable(showExternal ? "charger.stepforward.player" : "charger.stepforward.charge"));
+        }
+        charge.active = hasCore && menu.transferableUnits() > 0;
+        external.visible = showExternal;
+        external.active = hasCore && externalUnits > 0;
+        if (showExternal && externalUnits != externalTooltipUnits) {
+            external.setTooltip(Tooltip.create(Component.translatable("charger.stepforward.external_available",
+                ChargerMenu.formatCharge(externalUnits))));
+            externalTooltipUnits = externalUnits;
+        }
     }
 
     @Override

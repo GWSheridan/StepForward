@@ -107,6 +107,25 @@ Transfers retain the standard limits, emergency reserve, and server feature togg
 ./gradlew -PverifyTrinketsAbsent -PverifyAccessoriesAbsent -PverifyCuriosAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
 ```
 
+## External Charger power
+
+The Kinetic Charger can accept Forge Energy on NeoForge and Forge, or Team Reborn Energy on Fabric. Use matching Step Forward versions on the server and clients so they can synchronize the Charger menu. On Fabric, install the compatible Energy API on the server or in the single-player profile alongside the power mod. [Fabric Energy API 4.1.0](https://maven.fabricmc.net/teamreborn/energy/4.1.0/)
+
+Set `enabled=true` in the world's `serverconfig/stepforward-external-energy.properties` and run `/stepforward reload`. The Modpack presets leave this setting off by default. The Charger also requires Kinetic Energy, the Charger, and the Core to be enabled in the server settings.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `false` | Enables external power input and the **Use external** button. |
+| `milli-ke-per-unit` | `10` | Each accepted external unit becomes 0.010 KE at the default rate. |
+| `input-per-tick` | `100` | Caps the total input per Charger each game tick across all sides. |
+
+The two numeric settings accept whole numbers from `1` to `50000`. Attach a compatible cable to any face, put a Core into the Charger, and select **Use external**. The Charger stores up to 50 KE in the world and accepts only whole external units that fit. Both controls use your private Core slot. **Use player KE** spends from your own balance above the emergency reserve, while **Use external** spends from the block's shared buffer. Cables can only send power into the Charger. Changing the conversion rate applies to future input. Breaking the Charger clears its buffer.
+
+```sh
+./gradlew -PtestExternalEnergy -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+./gradlew -PtestCharger -PverifyExternalEnergyApiAbsent -I gradle/first-spawn-test.gradle :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

@@ -9,6 +9,8 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    def energyScope = providers.gradleProperty('testExternalEnergy').isPresent() ? 'modImplementation' : 'modCompileOnly'
+    add(energyScope, 'teamreborn:energy:4.1.0') { transitive = false }
     if (providers.gradleProperty('withJei').isPresent()) {
         modImplementation("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}") { transitive = false }
         // Loom strips nested mods from remapped development dependencies.
@@ -17,6 +19,13 @@ dependencies {
         }
     } else {
         modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://maven.fabricmc.net/'
+        content { includeModule 'teamreborn', 'energy' }
     }
 }
 

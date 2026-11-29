@@ -44,6 +44,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
+            event.register(Registries.BLOCK_ENTITY_TYPE, StepEquipment.CHARGER, StepEquipment::chargerEntityType);
             event.register(Registries.MENU, StepEquipment.CHARGER, () -> ChargerMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.ANALYSER, StepEquipment::analyser);
             event.register(Registries.MENU, StepEquipment.ANALYSER, () -> AnalyserMenu.TYPE);
@@ -88,6 +89,7 @@ public final class StepForwardNeoForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASSEMBLY));
             }
         });
+        modBus.addListener(NeoForgeChargerEnergy::register);
         HudSync.install(PacketDistributor::sendToPlayer);
         KineticCues.installTransport(PacketDistributor::sendToPlayer);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(Integer.toString(StepNetwork.PROTOCOL))

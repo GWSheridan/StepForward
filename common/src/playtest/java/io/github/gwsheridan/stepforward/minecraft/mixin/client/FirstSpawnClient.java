@@ -157,6 +157,14 @@ abstract class FirstSpawnClient {
                     System.out.println("STEP_FORWARD_TEST PASS trinkets_absent");
                 }
             }
+            if (Boolean.getBoolean("stepforward.verifyExternalEnergyApiAbsent")) {
+                try {
+                    Class.forName("team.reborn.energy.api.EnergyStorage", false, getClass().getClassLoader());
+                    throw new IllegalStateException("The Fabric Energy API was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS external_energy_api_absent");
+                }
+            }
             if (Boolean.getBoolean("stepforward.verifyCuriosAbsent") && Boolean.getBoolean("stepforward.verifyAccessoriesAbsent")
                 && Boolean.getBoolean("stepforward.verifyTrinketsAbsent")
                 && Arrays.stream(game.options.keyMappings).anyMatch(key -> key.getName().equals("key.stepforward.curios_core"))) {

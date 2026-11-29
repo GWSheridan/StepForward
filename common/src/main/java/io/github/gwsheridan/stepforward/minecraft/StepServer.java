@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import io.github.gwsheridan.stepforward.config.AbilitySettings;
+import io.github.gwsheridan.stepforward.config.ExternalEnergySettings;
 import io.github.gwsheridan.stepforward.config.StepConfig;
 import io.github.gwsheridan.stepforward.config.TechnologySettings;
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
@@ -36,7 +37,9 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class StepServer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT, Map.of());
+    private static final String EXTERNAL_ENERGY_FILE = "stepforward-external-energy.properties";
+    private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT,
+        ExternalEnergySettings.DEFAULT, Map.of());
     private static final Map<MinecraftServer, ConfiguredWorld> POLICIES = new IdentityHashMap<>();
 
     private StepServer() {}
@@ -84,8 +87,15 @@ public final class StepServer {
             technology = TechnologySettings.DISABLED;
             LOGGER.error("Kinetic technology settings could not load. Technology stays disabled until settings are reloaded.", exception);
         }
+        ExternalEnergySettings externalEnergy;
+        try {
+            externalEnergy = StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE));
+        } catch (IOException | IllegalArgumentException exception) {
+            externalEnergy = ExternalEnergySettings.DEFAULT;
+            LOGGER.error("External energy settings could not load. Charger power input stays disabled until settings are reloaded.", exception);
+        }
         POLICIES.put(server, new ConfiguredWorld(preset, new WorldMovementSettings(stepping, momentum, abilities, energy, technology),
-            MomentumSurfaces.snapshot()));
+            externalEnergy, MomentumSurfaces.snapshot()));
     }
 
     public static void stop(MinecraftServer server) {
@@ -200,7 +210,8 @@ public final class StepServer {
         MinecraftServer server = source.getServer();
         try {
             WorldPreset preset = StepConfig.preset(configPath(server, StepConfig.PRESET_FILE));
-            apply(server, preset, StepConfig.world(configDirectory(server), preset), send);
+            apply(server, preset, StepConfig.world(configDirectory(server), preset),
+                StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE)), send);
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
@@ -223,26 +234,38 @@ public final class StepServer {
         }
         MinecraftServer server = source.getServer();
         WorldMovementSettings settings;
+        ExternalEnergySettings externalEnergy;
         try {
             settings = StepConfig.world(configDirectory(server), preset);
+            externalEnergy = StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE));
             StepConfig.savePreset(configPath(server, StepConfig.PRESET_FILE), preset);
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
         }
-        apply(server, preset, settings, send);
+        apply(server, preset, settings, externalEnergy, send);
         source.sendSuccess(() -> Component.translatable("stepforward.command.preset_applied", preset.id()), true);
         return 1;
     }
 
-    private static void apply(MinecraftServer server, WorldPreset preset, WorldMovementSettings settings,
+    private static void apply(MinecraftServer server, WorldPreset preset, WorldMovementSettings settings, ExternalEnergySettings externalEnergy,
                               BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
-        POLICIES.put(server, new ConfiguredWorld(preset, settings, surfaces(server)));
+        POLICIES.put(server, new ConfiguredWorld(preset, settings, externalEnergy, surfaces(server)));
         server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
     }
 
     public static WorldMovementSettings configuredSettings(MinecraftServer server) {
         return POLICIES.getOrDefault(server, DEFAULT).settings();
+    }
+
+    public static ExternalEnergySettings externalEnergy(MinecraftServer server) {
+        var world = POLICIES.getOrDefault(server, DEFAULT);
+        var settings = world.settings();
+        if (!settings.energy().enabled() || !settings.technology().enabled(TechnologySettings.Feature.CHARGER)
+            || !settings.technology().enabled(TechnologySettings.Feature.CORE)) {
+            return ExternalEnergySettings.DEFAULT;
+        }
+        return world.externalEnergy();
     }
 
     static Map<ResourceLocation, Float> surfaces(MinecraftServer server) {
@@ -261,5 +284,6 @@ public final class StepServer {
         return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
     }
 
-    private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings, Map<ResourceLocation, Float> surfaces) {}
+    private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings, ExternalEnergySettings externalEnergy,
+                                   Map<ResourceLocation, Float> surfaces) {}
 }

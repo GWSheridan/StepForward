@@ -78,6 +78,8 @@ NeoForge and Fabric players can use the same equipped Core controls in an Access
 
 Fabric players can also equip a Kinetic Core in a Trinkets Necklace slot. [Trinkets controls](docs/modpack-support.md#trinkets)
 
+Modpacks can opt in to charging Kinetic Cores from external power. [External Charger setup](docs/modpack-support.md#external-charger-power)
+
 ## Install
 
 Use Java 21 and a Minecraft 1.21.1 installation with NeoForge, Forge, or Fabric.

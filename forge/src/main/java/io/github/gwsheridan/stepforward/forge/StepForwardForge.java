@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -49,6 +50,7 @@ public final class StepForwardForge {
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
+            event.register(Registries.BLOCK_ENTITY_TYPE, StepEquipment.CHARGER, StepEquipment::chargerEntityType);
             event.register(Registries.MENU, StepEquipment.CHARGER, () -> ChargerMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.ANALYSER, StepEquipment::analyser);
             event.register(Registries.MENU, StepEquipment.ANALYSER, () -> AnalyserMenu.TYPE);
@@ -119,6 +121,7 @@ public final class StepForwardForge {
             StepForwardForgeClient.install(modBus, CHANNEL);
         }
         var events = MinecraftForge.EVENT_BUS;
+        events.addGenericListener(BlockEntity.class, ForgeChargerEnergy::attach);
         events.addListener((ServerAboutToStartEvent event) -> StepServer.start(event.getServer()));
         events.addListener((ServerStoppedEvent event) -> StepServer.stop(event.getServer()));
         events.addListener((RegisterCommandsEvent event) ->

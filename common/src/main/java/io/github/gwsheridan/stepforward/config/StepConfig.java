@@ -237,6 +237,15 @@ public final class StepConfig {
         return technology(path, true);
     }
 
+    public static ExternalEnergySettings externalEnergy(Path path) throws IOException {
+        var fallback = ExternalEnergySettings.DEFAULT;
+        Properties values = read(path, "# Optional external power input for the Kinetic Charger\nenabled=" + fallback.enabled()
+            + "\nmilli-ke-per-unit=" + fallback.milliKePerUnit() + "\ninput-per-tick=" + fallback.inputPerTick() + "\n");
+        return new ExternalEnergySettings(flag(values, "enabled", fallback.enabled()),
+            Integer.parseInt(values.getProperty("milli-ke-per-unit", Integer.toString(fallback.milliKePerUnit()))),
+            Integer.parseInt(values.getProperty("input-per-tick", Integer.toString(fallback.inputPerTick()))));
+    }
+
     public static TechnologySettings technology(Path path, boolean defaultMasterEnabled) throws IOException {
         StringBuilder defaults = new StringBuilder("# Kinetic technology policy for this world\ntechnology.enabled=true\n");
         for (TechnologySettings.Feature feature : TechnologySettings.Feature.values()) {

@@ -106,7 +106,7 @@ public final class KineticCoreItem extends Item {
         return Math.clamp(stored, 0, CAPACITY);
     }
 
-    private static void setCharge(ItemStack stack, int units) {
+    static void setCharge(ItemStack stack, int units) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(STORED_ENERGY, units));
     }
 

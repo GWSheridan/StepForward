@@ -3,6 +3,8 @@ package io.github.gwsheridan.stepforward.minecraft.equipment;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +20,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class StepEquipment {
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
@@ -75,6 +79,14 @@ public final class StepEquipment {
     public static Block charger() {
         return new KineticChargerBlock(BlockBehaviour.Properties.of()
             .strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public static BlockEntityType<KineticChargerEntity> chargerEntityType() {
+        return chargerEntityType(KineticChargerEntity::new);
+    }
+
+    public static BlockEntityType<KineticChargerEntity> chargerEntityType(BiFunction<BlockPos, BlockState, KineticChargerEntity> factory) {
+        return BlockEntityType.Builder.of(factory::apply, BuiltInRegistries.BLOCK.get(CHARGER)).build(null);
     }
 
     public static Item chargerItem() {

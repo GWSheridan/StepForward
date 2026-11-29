@@ -33,11 +33,18 @@ import net.minecraft.world.item.CreativeModeTabs;
 public final class StepForwardFabric implements ModInitializer {
     @Override
     public void onInitialize() {
+        var loader = FabricLoader.getInstance();
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MATERIAL, StepEquipment.material());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_MATERIAL, StepEquipment.ascendantMaterial());
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CHARGER, StepEquipment.charger());
+        boolean hasExternalEnergy = loader.isModLoaded("team_reborn_energy");
+        var chargerType = hasExternalEnergy ? StepEquipment.chargerEntityType(FabricChargerEnergy::new) : StepEquipment.chargerEntityType();
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, StepEquipment.CHARGER, chargerType);
+        if (hasExternalEnergy) {
+            FabricChargerEnergy.register(chargerType);
+        }
         Registry.register(BuiltInRegistries.MENU, StepEquipment.CHARGER, ChargerMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.ANALYSER, StepEquipment.analyser());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.ANALYSER, AnalyserMenu.TYPE);
@@ -95,7 +102,6 @@ public final class StepForwardFabric implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StepNetwork.AbilityIntent.TYPE, (intent, context) ->
             AbilityMovement.tryActivate(context.player(), intent.ability()));
-        var loader = FabricLoader.getInstance();
         boolean hasAccessories = loader.isModLoaded("accessories");
         boolean hasTrinkets = loader.isModLoaded("trinkets");
         if (hasAccessories || hasTrinkets) {

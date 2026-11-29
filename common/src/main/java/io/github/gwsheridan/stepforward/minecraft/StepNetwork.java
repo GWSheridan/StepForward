@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 6;
+    public static final int PROTOCOL = 7;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
@@ -88,7 +88,7 @@ public final class StepNetwork {
     public record Policy(WorldMovementSettings value, int abilityMask, Map<ResourceLocation, Float> surfaces)
         implements CustomPacketPayload {
         public static final Type<Policy> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v3"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v4"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Policy> CODEC = StreamCodec.ofMember(
             Policy::write, Policy::read);
         private static final StreamCodec<FriendlyByteBuf, Map<ResourceLocation, Float>> SURFACES = ByteBufCodecs.map(
