@@ -15,7 +15,8 @@
     "main": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabric"],
     "client": ["io.github.gwsheridan.stepforward.fabric.StepForwardFabricClient"],
     "jei_mod_plugin": ["io.github.gwsheridan.stepforward.minecraft.client.jei.StepForwardJeiPlugin"],
-    "rei_client": ["io.github.gwsheridan.stepforward.minecraft.client.rei.StepForwardReiPlugin"]
+    "rei_client": ["io.github.gwsheridan.stepforward.minecraft.client.rei.StepForwardReiPlugin"],
+    "emi": ["io.github.gwsheridan.stepforward.minecraft.client.emi.StepForwardEmiPlugin"]
   },
   "mixins": ["stepforward.mixins.json"],
   "depends": {

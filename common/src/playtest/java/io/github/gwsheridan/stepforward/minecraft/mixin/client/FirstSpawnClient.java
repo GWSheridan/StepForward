@@ -120,6 +120,14 @@ abstract class FirstSpawnClient {
                     System.out.println("STEP_FORWARD_TEST PASS rei_absent");
                 }
             }
+            if (Boolean.getBoolean("stepforward.verifyEmiAbsent")) {
+                try {
+                    Class.forName("dev.emi.emi.api.EmiPlugin", false, getClass().getClassLoader());
+                    throw new IllegalStateException("EMI was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS emi_absent");
+                }
+            }
             game.options.pauseOnLostFocus = false;
             game.options.renderDistance().set(4);
             game.options.simulationDistance().set(5);

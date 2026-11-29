@@ -1,0 +1,27 @@
+sourceSets.main.java.srcDir rootProject.file('common/src/emi/java')
+
+repositories {
+    maven {
+        url = 'https://repo.sleeping.town/'
+        content { includeGroup 'dev.emi' }
+    }
+}
+
+def fabric = project.name == 'fabric'
+def withEmi = providers.gradleProperty('withEmi').isPresent() || providers.gradleProperty('testEmi').isPresent()
+def emi = "dev.emi:emi-${project.name}:${emi_version}"
+dependencies {
+    add(fabric ? 'modCompileOnly' : 'compileOnly', "${emi}:api") { transitive = false }
+    if (withEmi) {
+        add(fabric ? 'modLocalRuntime' : 'runtimeOnly', emi) { transitive = false }
+    }
+}
+
+if (withEmi) {
+    def emiGameDir = layout.buildDirectory.dir('emi-playtest')
+    if (fabric) {
+        loom.runs.named('client') { runDir = project.relativePath(emiGameDir.get().asFile) }
+    } else {
+        neoForge.runs.named('client') { gameDirectory.set(emiGameDir) }
+    }
+}

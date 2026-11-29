@@ -55,6 +55,19 @@ Use the development playtests to check both categories before and after datapack
 ./gradlew -PverifyReiAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
 ```
 
+## EMI
+
+Install EMI for Minecraft 1.21.1 on NeoForge or Fabric. Hover over the Ascendant Assembly Station or Kinetic Workbench in EMI and press View Uses (default `U`) to open its recipes. [EMI releases](https://github.com/emilyploszaj/emi/releases/tag/1.1.24%2B1.21.1)
+
+EMI shows the current Assembly inputs and outputs, including alternatives supplied by tags. Workbench displays include the module, upgraded boots, installation cost in KE, and effect. The displays refresh after `/reload` and omit disabled or missing installations. Server settings control station access and whether installations charge KE.
+
+Use these development playtests to check both displays across datapack reloads and to verify first-spawn stepping.
+
+```sh
+./gradlew -PtestEmi -I gradle/first-spawn-test.gradle :neoforge:runClient :fabric:runClient
+./gradlew -PverifyEmiAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

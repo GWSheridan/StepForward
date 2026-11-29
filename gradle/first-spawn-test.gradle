@@ -7,13 +7,17 @@ gradle.projectsEvaluated {
         def kubejs = loader.name == 'neoforge' && rootProject.hasProperty('testKubeJs')
         def crafttweaker = loader.name != 'forge' && rootProject.hasProperty('testCraftTweaker')
         def rei = loader.name != 'forge' && rootProject.hasProperty('testRei')
-        def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei
+        def emi = loader.name != 'forge' && rootProject.hasProperty('testEmi')
+        def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei || emi
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
         }
         loader.sourceSets.main.java.srcDir(target)
         if (rei) {
             loader.sourceSets.main.java.srcDir(rootProject.file('common/src/reiTest/java'))
+        }
+        if (emi) {
+            loader.sourceSets.main.java.srcDir(rootProject.file('common/src/emiTest/java'))
         }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -36,6 +40,9 @@ gradle.projectsEvaluated {
             }
             if (rootProject.hasProperty('verifyReiAbsent')) {
                 jvmArgs '-Dstepforward.verifyReiAbsent=true'
+            }
+            if (rootProject.hasProperty('verifyEmiAbsent')) {
+                jvmArgs '-Dstepforward.verifyEmiAbsent=true'
             }
             if (rootProject.hasProperty('testMomentum')) {
                 jvmArgs '-Dstepforward.momentumTest=true'
@@ -77,6 +84,9 @@ gradle.projectsEvaluated {
                 jvmArgs "-Dstepforward.craftTweakerTest=${crafttweaker}"
                 if (rei) {
                     jvmArgs '-Dstepforward.viewerPlaytest=io.github.gwsheridan.stepforward.minecraft.client.rei.ReiPlaytest'
+                }
+                if (emi) {
+                    jvmArgs '-Dstepforward.viewerPlaytest=io.github.gwsheridan.stepforward.minecraft.client.emi.EmiPlaytest'
                 }
             }
             if (rootProject.hasProperty('testPresets')) {
