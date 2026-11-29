@@ -7,8 +7,9 @@ repositories {
 
 def curios = "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 def testCurios = providers.gradleProperty('testCurios').isPresent()
+def withCurios = testCurios || providers.gradleProperty('testAccessoriesWithCurios').isPresent()
 dependencies {
-    if (testCurios) {
+    if (withCurios) {
         implementation(curios) { transitive = false }
     } else {
         compileOnly("${curios}:api") { transitive = false }

@@ -9,6 +9,8 @@ gradle.projectsEvaluated {
         def rei = loader.name != 'forge' && rootProject.hasProperty('testRei')
         def emi = loader.name != 'forge' && rootProject.hasProperty('testEmi')
         def curios = loader.name == 'neoforge' && rootProject.hasProperty('testCurios')
+        def accessories = loader.name != 'forge' && rootProject.hasProperty('testAccessories')
+        def accessoriesWithCurios = loader.name == 'neoforge' && rootProject.hasProperty('testAccessoriesWithCurios')
         def modpack = rootProject.hasProperty('testModpack') || crafttweaker || rei || emi
         if (rootProject.hasProperty('testDeveloperApi') && !kubejs) {
             loader.apply from: rootProject.file('gradle/developer-api-test.gradle')
@@ -22,6 +24,12 @@ gradle.projectsEvaluated {
         }
         if (curios) {
             loader.sourceSets.main.java.srcDir(loader.file('src/curiosTest/java'))
+        }
+        if (accessories || accessoriesWithCurios) {
+            loader.sourceSets.main.java.srcDir(rootProject.file('common/src/accessoriesTest/java'))
+        }
+        if (accessoriesWithCurios) {
+            loader.sourceSets.main.java.srcDir(loader.file('src/accessoriesCoexistTest/java'))
         }
         loader.tasks.named('processResources') {
             filesMatching('stepforward.mixins.json') {
@@ -51,7 +59,14 @@ gradle.projectsEvaluated {
             if (rootProject.hasProperty('verifyCuriosAbsent')) {
                 jvmArgs '-Dstepforward.verifyCuriosAbsent=true'
             }
-            if (curios) {
+            if (rootProject.hasProperty('verifyAccessoriesAbsent')) {
+                jvmArgs '-Dstepforward.verifyAccessoriesAbsent=true'
+            }
+            if (accessoriesWithCurios) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.AccessoriesWithCuriosPlaytest'
+            } else if (accessories) {
+                jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.minecraft.AccessoriesPlaytest'
+            } else if (curios) {
                 jvmArgs '-Dstepforward.firstSpawnFollowup=io.github.gwsheridan.stepforward.neoforge.CuriosPlaytest'
             }
             if (rootProject.hasProperty('testMomentum')) {

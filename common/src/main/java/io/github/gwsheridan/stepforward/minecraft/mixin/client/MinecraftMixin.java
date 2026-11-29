@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin.client;
 
 import io.github.gwsheridan.stepforward.minecraft.client.AbilityKeys;
+import io.github.gwsheridan.stepforward.minecraft.client.EquippedCoreKeys;
 import io.github.gwsheridan.stepforward.minecraft.client.KineticHud;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +15,7 @@ abstract class MinecraftMixin {
     private void stepforward$clientTick(CallbackInfo callback) {
         var game = (Minecraft) (Object) this;
         AbilityKeys.clientTick(game);
+        EquippedCoreKeys.clientTick(game);
         KineticHud.tick(game);
     }
 }

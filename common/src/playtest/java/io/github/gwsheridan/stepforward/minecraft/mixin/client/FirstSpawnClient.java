@@ -138,11 +138,20 @@ abstract class FirstSpawnClient {
                     Class.forName("top.theillusivec4.curios.api.CuriosApi", false, getClass().getClassLoader());
                     throw new IllegalStateException("Curios was installed in the baseline playtest");
                 } catch (ClassNotFoundException expected) {
-                    if (Arrays.stream(game.options.keyMappings).anyMatch(key -> key.getName().equals("key.stepforward.curios_core"))) {
-                        throw new IllegalStateException("The equipped Core key was registered without Curios");
-                    }
                     System.out.println("STEP_FORWARD_TEST PASS curios_absent");
                 }
+            }
+            if (Boolean.getBoolean("stepforward.verifyAccessoriesAbsent")) {
+                try {
+                    Class.forName("io.wispforest.accessories.api.AccessoriesCapability", false, getClass().getClassLoader());
+                    throw new IllegalStateException("Accessories was installed in the baseline playtest");
+                } catch (ClassNotFoundException expected) {
+                    System.out.println("STEP_FORWARD_TEST PASS accessories_absent");
+                }
+            }
+            if (Boolean.getBoolean("stepforward.verifyCuriosAbsent") && Boolean.getBoolean("stepforward.verifyAccessoriesAbsent")
+                && Arrays.stream(game.options.keyMappings).anyMatch(key -> key.getName().equals("key.stepforward.curios_core"))) {
+                throw new IllegalStateException("The equipped Core key was registered without an accessory mod");
             }
             game.options.pauseOnLostFocus = false;
             game.options.renderDistance().set(4);

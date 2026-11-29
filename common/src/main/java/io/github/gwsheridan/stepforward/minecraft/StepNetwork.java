@@ -145,6 +145,18 @@ public final class StepNetwork {
         }
     }
 
+    public record EquippedCoreIntent(boolean charge) implements CustomPacketPayload {
+        // Preserve the wire identifier used by the Curios integration.
+        public static final Type<EquippedCoreIntent> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "curios_core"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EquippedCoreIntent> CODEC =
+            StreamCodec.composite(ByteBufCodecs.BOOL, EquippedCoreIntent::charge, EquippedCoreIntent::new);
+
+        @Override
+        public Type<EquippedCoreIntent> type() {
+            return TYPE;
+        }
+    }
+
     public record AbilityIntent(KineticAbility ability) implements CustomPacketPayload {
         public static final Type<AbilityIntent> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "ability_intent"));

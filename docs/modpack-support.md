@@ -81,6 +81,20 @@ The Curios playtest covers its inventory screen, the equipped transfer key, serv
 ./gradlew -PverifyCuriosAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
 ```
 
+## Accessories
+
+Install Accessories and its listed dependencies on NeoForge or Fabric and equip a Kinetic Core in an Accessories **Charm** slot. In multiplayer, install Accessories on both the server and client. Press **V** to discharge, or sneak and press **V** to charge. Rebind **Use Equipped Kinetic Core** in Controls. [Accessories downloads](https://www.curseforge.com/minecraft/mc-mods/accessories/files/all?page=1&version=1.21.1)
+
+On NeoForge 21.1.262 and later, use owo-lib `0.12.15.6-beta.1+1.21` or a compatible newer build for the world-join handshake fix. [NeoForge owo-lib download](https://modrinth.com/mod/owo-lib/version/wbdHEItB)
+
+An equipped Core uses the same transfer limit, saved charge, emergency reserve, and server toggles as a Curios Core. When both integrations are installed on NeoForge, the key uses a Core in the first active Curios Charm slot if one is equipped. Otherwise it uses the first Accessories Charm slot with a Core. Each press transfers energy through a single Core.
+
+```sh
+./gradlew -PtestAccessories -I gradle/first-spawn-test.gradle :neoforge:runClient :fabric:runClient
+./gradlew -PtestAccessoriesWithCurios -I gradle/first-spawn-test.gradle :neoforge:runClient
+./gradlew -PverifyAccessoriesAbsent -I gradle/first-spawn-test.gradle :neoforge:runClient :forge:runClient :fabric:runClient
+```
+
 ## Server feature settings
 
 ### World presets

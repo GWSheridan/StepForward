@@ -5,6 +5,8 @@ import io.github.gwsheridan.stepforward.minecraft.HudSync;
 import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AccessoriesCore;
+import io.github.gwsheridan.stepforward.minecraft.equipment.EquippedCore;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
@@ -93,6 +95,11 @@ public final class StepForwardFabric implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(StepNetwork.AbilityIntent.TYPE, StepNetwork.AbilityIntent.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StepNetwork.AbilityIntent.TYPE, (intent, context) ->
             AbilityMovement.tryActivate(context.player(), intent.ability()));
+        if (FabricLoader.getInstance().isModLoaded("accessories")) {
+            PayloadTypeRegistry.playC2S().register(StepNetwork.EquippedCoreIntent.TYPE, StepNetwork.EquippedCoreIntent.CODEC);
+            ServerPlayNetworking.registerGlobalReceiver(StepNetwork.EquippedCoreIntent.TYPE, (intent, context) ->
+                EquippedCore.use(context.player(), intent.charge(), AccessoriesCore::find));
+        }
         ServerLifecycleEvents.SERVER_STARTING.register(StepServer::start);
         ServerLifecycleEvents.SERVER_STOPPED.register(StepServer::stop);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

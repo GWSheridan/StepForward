@@ -6,6 +6,8 @@ import io.github.gwsheridan.stepforward.minecraft.KineticCues;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepNetwork;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
+import io.github.gwsheridan.stepforward.minecraft.equipment.AccessoriesCore;
+import io.github.gwsheridan.stepforward.minecraft.equipment.EquippedCore;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
@@ -101,14 +103,20 @@ public final class StepForwardNeoForge {
                 }
             }));
         boolean hasCurios = ModList.get().isLoaded("curios");
-        if (hasCurios) {
-            modBus.addListener(CuriosCore::registerPayload);
+        boolean hasAccessories = ModList.get().isLoaded("accessories");
+        if (hasCurios || hasAccessories) {
+            modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(Integer.toString(StepNetwork.PROTOCOL))
+                .optional().playToServer(StepNetwork.EquippedCoreIntent.TYPE, StepNetwork.EquippedCoreIntent.CODEC, (intent, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        EquippedCore.use(player, intent.charge(), owner -> {
+                            var curio = hasCurios ? CuriosCore.find(owner) : null;
+                            return curio == null && hasAccessories ? AccessoriesCore.find(owner) : curio;
+                        });
+                    }
+                }));
         }
         if (distribution == Dist.CLIENT) {
-            StepForwardNeoForgeClient.install(modBus);
-            if (hasCurios) {
-                CuriosCoreClient.install(modBus);
-            }
+            StepForwardNeoForgeClient.install(modBus, hasCurios || hasAccessories);
         }
         IEventBus events = NeoForge.EVENT_BUS;
         events.addListener((ServerAboutToStartEvent event) -> StepServer.start(event.getServer()));
