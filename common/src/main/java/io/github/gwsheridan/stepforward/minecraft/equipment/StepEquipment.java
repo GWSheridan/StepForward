@@ -33,6 +33,12 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "padded_soles");
     public static final ResourceLocation APPLY_PADDED_SOLES =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "apply_padded_soles");
+    public static final ResourceLocation REINFORCED_BOOTS =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "reinforced_boots");
+    public static final ResourceLocation JUMP_SPRING =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "jump_spring");
+    public static final ResourceLocation APPLY_JUMP_SPRING =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "apply_jump_spring");
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
@@ -53,6 +59,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
     public static final ResourceKey<ArmorMaterial> MECHANICAL_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "mechanical"));
+    public static final ResourceKey<ArmorMaterial> REINFORCED_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "reinforced"));
     public static final ResourceKey<ArmorMaterial> ASCENDANT_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant"));
 
@@ -65,7 +73,22 @@ public final class StepEquipment {
     }
 
     public static Item mechanicalBoots() {
-        return new MechanicalBootsItem(materialHolder(MECHANICAL_MATERIAL));
+        return new ProgressionBootsItem(materialHolder(MECHANICAL_MATERIAL), 12);
+    }
+
+    public static ArmorMaterial reinforcedMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 2), 12, SoundEvents.ARMOR_EQUIP_IRON,
+            () -> Ingredient.of(Items.IRON_INGOT), List.of(new ArmorMaterial.Layer(REINFORCED_MATERIAL.location())),
+            0.0F, 0.0F);
+    }
+
+    public static Item reinforcedBoots() {
+        return new ProgressionBootsItem(materialHolder(REINFORCED_MATERIAL), 16);
+    }
+
+    public static Item jumpSpring() {
+        return new Item(new Item.Properties().component(DataComponents.LORE,
+            new ItemLore(List.of(Component.translatable("item.stepforward.jump_spring.use")))));
     }
 
     public static Item paddedSoles() {

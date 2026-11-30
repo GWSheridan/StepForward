@@ -10,6 +10,8 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.EquippedCore;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.PaddedSolesRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.JumpSpringRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.ReinforcedBootsRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
@@ -38,6 +40,7 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MATERIAL, StepEquipment.material());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_MATERIAL, StepEquipment.ascendantMaterial());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MECHANICAL_MATERIAL, StepEquipment.mechanicalMaterial());
+        Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL, StepEquipment.reinforcedMaterial());
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CHARGER, StepEquipment.charger());
@@ -59,8 +62,12 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.SERIALIZER);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.APPLY_PADDED_SOLES, PaddedSolesRecipe.SERIALIZER);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.REINFORCED_BOOTS, ReinforcedBootsRecipe.SERIALIZER);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.APPLY_JUMP_SPRING, JumpSpringRecipe.SERIALIZER);
         var mechanicalBoots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.MECHANICAL_BOOTS, StepEquipment.mechanicalBoots());
         var paddedSoles = Registry.register(BuiltInRegistries.ITEM, StepEquipment.PADDED_SOLES, StepEquipment.paddedSoles());
+        var reinforcedBoots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.REINFORCED_BOOTS, StepEquipment.reinforcedBoots());
+        var jumpSpring = Registry.register(BuiltInRegistries.ITEM, StepEquipment.JUMP_SPRING, StepEquipment.jumpSpring());
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
         var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());
@@ -75,6 +82,7 @@ public final class StepForwardFabric implements ModInitializer {
         }
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(mechanicalBoots);
+            entries.accept(reinforcedBoots);
             entries.accept(boots);
             entries.accept(chestplate);
         });
@@ -87,6 +95,7 @@ public final class StepForwardFabric implements ModInitializer {
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             entries.accept(paddedSoles);
+            entries.accept(jumpSpring);
             entries.accept(core);
             entries.accept(matrix);
             for (var upgrade : KineticUpgrade.values()) {

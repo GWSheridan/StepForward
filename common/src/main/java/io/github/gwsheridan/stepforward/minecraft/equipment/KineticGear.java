@@ -15,19 +15,20 @@ public final class KineticGear {
         remove(player, Attributes.STEP_HEIGHT, KineticUpgrade.STEP_HEIGHT.modifierId());
         remove(player, Attributes.SAFE_FALL_DISTANCE, KineticBootsItem.FALL_RESISTANCE);
         remove(player, Attributes.FALL_DAMAGE_MULTIPLIER, KineticUpgrade.IMPACT_ABSORPTION.modifierId());
-        remove(player, Attributes.FALL_DAMAGE_MULTIPLIER, MechanicalBootsItem.PADDED_SOLES);
+        remove(player, Attributes.FALL_DAMAGE_MULTIPLIER, ProgressionBootsItem.PADDED_SOLES);
+        remove(player, Attributes.JUMP_STRENGTH, ProgressionBootsItem.JUMP_SPRING);
     }
 
     public static void restoreBoots(ServerPlayer player) {
         var boots = player.getItemBySlot(EquipmentSlot.FEET);
-        if (!KineticUpgrade.supports(boots) && !(boots.getItem() instanceof MechanicalBootsItem)) {
+        if (!KineticUpgrade.supports(boots) && !(boots.getItem() instanceof ProgressionBootsItem)) {
             return;
         }
         boots.forEachModifier(EquipmentSlot.FEET, (attribute, modifier) -> {
             ResourceLocation id = modifier.id();
             if (id.equals(KineticBootsItem.STEP_HEIGHT) || id.equals(KineticBootsItem.FALL_RESISTANCE)
                 || id.equals(KineticUpgrade.STEP_HEIGHT.modifierId()) || id.equals(KineticUpgrade.IMPACT_ABSORPTION.modifierId())
-                || id.equals(MechanicalBootsItem.PADDED_SOLES)) {
+                || id.equals(ProgressionBootsItem.PADDED_SOLES) || id.equals(ProgressionBootsItem.JUMP_SPRING)) {
                 var instance = player.getAttribute(attribute);
                 if (instance != null) {
                     instance.addOrUpdateTransientModifier(modifier);

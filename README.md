@@ -17,6 +17,13 @@ any wool, then combine the soles with the boots in either crafting grid. The
 upgrade reduces fall damage by 15% while worn and costs zero KE. The boots
 keep their damage, enchantments, and name.
 
+Combine Mechanical Boots and two iron ingots to make **Reinforced Boots**.
+They provide two armor points and have 208 durability. The conversion keeps
+Padded Soles and saved item data, including the boots' current wear. Craft
+a **Jump Spring** from two iron nuggets and a copper ingot, then combine it
+with Reinforced Boots for +0.05 Jump Strength while worn. The spring uses
+zero KE, and both boot tiers accept Padded Soles.
+
 Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
 Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
 and return energy earned by the player.

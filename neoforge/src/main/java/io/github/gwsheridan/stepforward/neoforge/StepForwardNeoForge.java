@@ -11,6 +11,8 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.EquippedCore;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.PaddedSolesRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.JumpSpringRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.ReinforcedBootsRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyRecipe;
@@ -43,6 +45,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.MATERIAL.location(), StepEquipment::material);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_MATERIAL.location(), StepEquipment::ascendantMaterial);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.MECHANICAL_MATERIAL.location(), StepEquipment::mechanicalMaterial);
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL.location(), StepEquipment::reinforcedMaterial);
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
@@ -59,8 +62,12 @@ public final class StepForwardNeoForge {
             event.register(Registries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.TYPE);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.SERIALIZER);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.APPLY_PADDED_SOLES, () -> PaddedSolesRecipe.SERIALIZER);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.REINFORCED_BOOTS, () -> ReinforcedBootsRecipe.SERIALIZER);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.APPLY_JUMP_SPRING, () -> JumpSpringRecipe.SERIALIZER);
             event.register(Registries.ITEM, StepEquipment.MECHANICAL_BOOTS, StepEquipment::mechanicalBoots);
             event.register(Registries.ITEM, StepEquipment.PADDED_SOLES, StepEquipment::paddedSoles);
+            event.register(Registries.ITEM, StepEquipment.REINFORCED_BOOTS, StepEquipment::reinforcedBoots);
+            event.register(Registries.ITEM, StepEquipment.JUMP_SPRING, StepEquipment::jumpSpring);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
             event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);
@@ -77,11 +84,13 @@ public final class StepForwardNeoForge {
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.MECHANICAL_BOOTS));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.REINFORCED_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.PADDED_SOLES));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.JUMP_SPRING));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CORE));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.MATRIX));
                 for (var upgrade : KineticUpgrade.values()) {

@@ -26,7 +26,7 @@ public final class PaddedSolesRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack boots = unpaddedBoots(input);
-        return boots.isEmpty() ? ItemStack.EMPTY : MechanicalBootsItem.addPaddedSoles(boots);
+        return boots.isEmpty() ? ItemStack.EMPTY : ProgressionBootsItem.addPaddedSoles(boots);
     }
 
     private static ItemStack unpaddedBoots(CraftingInput input) {
@@ -37,7 +37,7 @@ public final class PaddedSolesRecipe extends CustomRecipe {
         ItemStack boots = ItemStack.EMPTY;
         boolean hasSoles = false;
         for (ItemStack stack : input.items()) {
-            if (stack.getItem() instanceof MechanicalBootsItem && !MechanicalBootsItem.hasPaddedSoles(stack)) {
+            if (stack.getItem() instanceof ProgressionBootsItem && !ProgressionBootsItem.hasPaddedSoles(stack)) {
                 boots = stack;
             } else if (stack.is(soles)) {
                 hasSoles = true;

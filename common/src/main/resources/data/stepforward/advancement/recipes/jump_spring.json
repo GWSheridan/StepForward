@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "stepforward:reinforced_boots"}]}
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "stepforward:jump_spring"}
+    }
+  },
+  "requirements": [["has_boots", "has_recipe"]],
+  "rewards": {"recipes": ["stepforward:jump_spring"]}
+}
