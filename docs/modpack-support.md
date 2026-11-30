@@ -157,6 +157,6 @@ Edit the world's `serverconfig/stepforward-technology.properties` and run `/step
 | `calibration.enabled` | Calibration Station access and saved tuning changes. |
 | `assembly.enabled` | Assembly Station access and assembly. |
 | `core.enabled` | Charging or discharging a Kinetic Core held in a hand. |
-| `equipment.enabled` | Kinetic gear's step-height, fall protection, and energy perks. |
+| `equipment.enabled` | Gear perks such as Kinetic step height, Padded Soles fall protection, and equipment energy bonuses. |
 
 Vanilla Plus and Technology default all entries to `true`. Classic defaults the master switch to `false`. The switches govern gameplay access and perks. Crafting recipes remain available to datapacks, and equipment keeps its ordinary armour attributes. Setting `technology.enabled=false` with the default movement settings gives players basic Step Assist from first spawn without the technology systems.

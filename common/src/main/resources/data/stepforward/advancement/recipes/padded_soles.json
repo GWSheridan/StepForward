@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "stepforward:mechanical_boots"}]}
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "stepforward:padded_soles"}
+    }
+  },
+  "requirements": [["has_boots", "has_recipe"]],
+  "rewards": {"recipes": ["stepforward:padded_soles"]}
+}

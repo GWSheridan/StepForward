@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {"item": "minecraft:leather"},
+    {"tag": "minecraft:wool"}
+  ],
+  "result": {"id": "stepforward:padded_soles"}
+}

@@ -6,8 +6,10 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -24,6 +27,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class StepEquipment {
+    public static final ResourceLocation MECHANICAL_BOOTS =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "mechanical_boots");
+    public static final ResourceLocation PADDED_SOLES =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "padded_soles");
+    public static final ResourceLocation APPLY_PADDED_SOLES =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "apply_padded_soles");
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
@@ -42,10 +51,27 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_chestplate");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
+    public static final ResourceKey<ArmorMaterial> MECHANICAL_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "mechanical"));
     public static final ResourceKey<ArmorMaterial> ASCENDANT_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant"));
 
     private StepEquipment() {}
+
+    public static ArmorMaterial mechanicalMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 1), 12, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> Ingredient.of(Items.COPPER_INGOT), List.of(new ArmorMaterial.Layer(MECHANICAL_MATERIAL.location())),
+            0.0F, 0.0F);
+    }
+
+    public static Item mechanicalBoots() {
+        return new MechanicalBootsItem(materialHolder(MECHANICAL_MATERIAL));
+    }
+
+    public static Item paddedSoles() {
+        return new Item(new Item.Properties().component(DataComponents.LORE,
+            new ItemLore(List.of(Component.translatable("item.stepforward.padded_soles.use")))));
+    }
 
     public static ArmorMaterial material() {
         return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 2), 13, SoundEvents.ARMOR_EQUIP_IRON,

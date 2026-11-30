@@ -11,6 +11,12 @@ policy, including the height limit, sprint and sneak behaviour, and whether
 players can choose their own movement mode. Use `/stepforward status` to see your
 current mode and effective height.
 
+Craft **Mechanical Boots** with two copper ingots above two leather pieces in
+the outer columns of a crafting table. Craft **Padded Soles** from leather and
+any wool, then combine the soles with the boots in either crafting grid. The
+upgrade reduces fall damage by 15% while worn and costs zero KE. The boots
+keep their damage, enchantments, and name.
+
 Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
 Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
 and return energy earned by the player.
