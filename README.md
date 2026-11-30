@@ -46,7 +46,7 @@ Your HUD preferences are saved on the client.
 Kinetic Dash, the Charger, and the Workbench give a sound and a short visual
 cue when an action succeeds. Open **F7 → Kinetic Effects** to set the volume
 or mute each cue. Turn on **Reduced Effects** to hide the visual cues.
-The bundled sounds are by Kenney and are licensed under CC0 1.0.
+The bundled sounds are by Kenney and are licensed under CC0 1.0. [Sound credits](common/src/main/resources/META-INF/stepforward-sound-credits.txt)
 [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) ·
 [Interface Sounds](https://kenney.nl/assets/interface-sounds)
 
