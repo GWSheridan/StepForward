@@ -109,7 +109,7 @@ Transfers retain the standard limits, emergency reserve, and server feature togg
 
 ## External Charger power
 
-The Kinetic Charger can accept Forge Energy on NeoForge and Forge, or Team Reborn Energy on Fabric. Use matching Step Forward versions on the server and clients so they can synchronize the Charger menu. On Fabric, install the compatible Energy API on the server or in the single-player profile alongside the power mod. [Fabric Energy API 4.1.0](https://maven.fabricmc.net/teamreborn/energy/4.1.0/)
+The Kinetic Charger can accept Forge Energy on NeoForge and Forge, or Team Reborn Energy on Fabric. Use matching Step Forward versions on the server and clients so they can synchronize the Charger menu. On Fabric, install the compatible Energy API on the server and every connecting client, or in your single-player profile. Fabric synchronizes the library's energy data component when clients join. [Fabric Energy API 4.1.0](https://maven.fabricmc.net/teamreborn/energy/4.1.0/)
 
 Set `enabled=true` in the world's `serverconfig/stepforward-external-energy.properties` and run `/stepforward reload`. The Modpack presets leave this setting off by default. The Charger also requires Kinetic Energy, the Charger, and the Core to be enabled in the server settings.
 
