@@ -40,6 +40,8 @@ public final class StepEquipment {
     public static final ResourceLocation APPLY_JUMP_SPRING =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "apply_jump_spring");
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
+    public static final ResourceLocation KINETIC_BOOTS_CONVERSION =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots_conversion");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
     public static final ResourceLocation CHARGER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_charger");

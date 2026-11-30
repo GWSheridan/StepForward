@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -75,12 +76,39 @@ final class ProgressionBootsItem extends ArmorItem {
         return result;
     }
 
+    static ItemStack convert(ItemStack boots, Item target) {
+        ItemStack result = boots.transmuteCopy(target, 1);
+        var carried = result.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        if (carried == null || carried.modifiers().isEmpty()) {
+            return result;
+        }
+        var sourceDefaults = boots.getItem().getDefaultAttributeModifiers().modifiers();
+        // Installed perks can store the original defaults in the stack's explicit modifier list.
+        for (var entry : target.getDefaultAttributeModifiers().modifiers()) {
+            var attribute = entry.attribute();
+            var id = entry.modifier().id();
+            var source = sourceDefaults.stream().filter(modifier -> modifier.matches(attribute, id)).findFirst();
+            var saved = carried.modifiers().stream().filter(modifier -> modifier.matches(attribute, id)).findFirst();
+            if (saved.equals(source) && !entry.equals(saved.orElse(null))) {
+                carried = carried.withModifierAdded(attribute, entry.modifier(), entry.slot());
+            }
+        }
+        result.set(DataComponents.ATTRIBUTE_MODIFIERS, carried);
+        return result;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         if (isMechanical(stack)) {
             tooltip.add(Component.translatable("item.stepforward.mechanical_boots.reinforce"));
+        } else if (isReinforced(stack)) {
+            tooltip.add(Component.translatable("item.stepforward.reinforced_boots.kinetic_conversion"));
         }
+        appendPerkTooltips(stack, tooltip);
+    }
+
+    static void appendPerkTooltips(ItemStack stack, List<Component> tooltip) {
         if (hasPaddedSoles(stack)) {
             tooltip.add(Component.translatable("item.stepforward.mechanical_boots.padded"));
         }

@@ -25,6 +25,7 @@
   "item.stepforward.padded_soles": "Padded Soles",
   "item.stepforward.padded_soles.use": "Craft with Mechanical or Reinforced Boots to reduce fall damage by 15%.",
   "item.stepforward.reinforced_boots": "Reinforced Boots",
+  "item.stepforward.reinforced_boots.kinetic_conversion": "Craft with an empty Kinetic Core to make Kinetic Boots.",
   "item.stepforward.reinforced_boots.spring": "Jump Spring installed",
   "item.stepforward.jump_spring": "Jump Spring",
   "item.stepforward.jump_spring.use": "Craft with Reinforced Boots to add 0.05 Jump Strength.",

@@ -41,6 +41,7 @@ final class KineticBootsItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        ProgressionBootsItem.appendPerkTooltips(stack, tooltip);
         for (KineticUpgrade upgrade : KineticUpgrade.values()) {
             if (upgrade.isInstalled(stack)) {
                 Component effect = upgrade.description(upgrade == KineticUpgrade.STEP_HEIGHT

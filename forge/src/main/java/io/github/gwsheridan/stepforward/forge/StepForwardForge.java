@@ -10,6 +10,7 @@ import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.PaddedSolesRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.JumpSpringRecipe;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticBootsConversionRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.ReinforcedBootsRecipe;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AnalyserMenu;
 import io.github.gwsheridan.stepforward.minecraft.equipment.AssemblyMenu;
@@ -70,6 +71,7 @@ public final class StepForwardForge {
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.APPLY_PADDED_SOLES, () -> PaddedSolesRecipe.SERIALIZER);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.REINFORCED_BOOTS, () -> ReinforcedBootsRecipe.SERIALIZER);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.APPLY_JUMP_SPRING, () -> JumpSpringRecipe.SERIALIZER);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.KINETIC_BOOTS_CONVERSION, () -> KineticBootsConversionRecipe.SERIALIZER);
             event.register(Registries.ITEM, StepEquipment.MECHANICAL_BOOTS, StepEquipment::mechanicalBoots);
             event.register(Registries.ITEM, StepEquipment.PADDED_SOLES, StepEquipment::paddedSoles);
             event.register(Registries.ITEM, StepEquipment.REINFORCED_BOOTS, StepEquipment::reinforcedBoots);

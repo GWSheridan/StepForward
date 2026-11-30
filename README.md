@@ -28,6 +28,11 @@ Worlds can also enable Momentum, movement abilities, and Kinetic Energy.
 Kinetic Boots add step height and reduce fall damage. A Kinetic Core can store
 and return energy earned by the player.
 
+Craft Reinforced Boots with an empty Kinetic Core to convert them into Kinetic
+Boots. The conversion keeps wear, names, enchantments, Padded Soles, and the
+Jump Spring. Padded Soles and the default Impact Absorption module work
+together and multiply the fall damage by 0.68 before vanilla rounding.
+
 The Kinetic Workbench installs and removes three modules on Kinetic Boots. By default,
 Step Height adds 0.25 blocks, Impact Absorption reduces fall damage by 20%, and
 Energy Efficiency reduces movement ability KE costs by 20%.
