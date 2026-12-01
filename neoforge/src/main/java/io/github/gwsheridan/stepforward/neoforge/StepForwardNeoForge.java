@@ -50,6 +50,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL.location(), StepEquipment::reinforcedMaterial);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.QUANTUM_MATERIAL.location(), StepEquipment::quantumMaterial);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_BOOTS_MATERIAL.location(), StepEquipment::ascendantBootsMaterial);
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_HELMET_MATERIAL.location(), StepEquipment::ascendantHelmetMaterial);
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
@@ -87,6 +88,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ITEM, StepEquipment.MATRIX, StepEquipment::matrix);
             event.register(Registries.ITEM, StepEquipment.CHESTPLATE, StepEquipment::chestplate);
             event.register(Registries.ITEM, StepEquipment.ASCENDANT_LEGGINGS, StepEquipment::ascendantLeggings);
+            event.register(Registries.ITEM, StepEquipment.ASCENDANT_HELMET, StepEquipment::ascendantHelmet);
             for (var upgrade : KineticUpgrade.values()) {
                 event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
             }
@@ -100,6 +102,7 @@ public final class StepForwardNeoForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_LEGGINGS));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_HELMET));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.PADDED_SOLES));

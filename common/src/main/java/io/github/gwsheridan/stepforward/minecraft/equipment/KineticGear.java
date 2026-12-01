@@ -28,6 +28,10 @@ public final class KineticGear {
         return stack.getItem() instanceof AscendantLeggingsItem;
     }
 
+    public static boolean isAscendantHelmet(ItemStack stack) {
+        return stack.getItem() instanceof AscendantHelmetItem;
+    }
+
     public static void suppressBoots(ServerPlayer player) {
         remove(player, Attributes.STEP_HEIGHT, KineticBootsItem.STEP_HEIGHT);
         remove(player, Attributes.STEP_HEIGHT, KineticUpgrade.STEP_HEIGHT.modifierId());

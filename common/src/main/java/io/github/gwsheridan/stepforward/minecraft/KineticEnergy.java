@@ -72,8 +72,13 @@ public final class KineticEnergy {
         if (!aquatic && !climbing && movedHorizontally && displacement.y > 0.3) {
             effort *= 1.18;
         }
-        if (StepServer.technologyEnabled(player, Feature.EQUIPMENT) && player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
-            effort *= 1.15;
+        if (StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
+            if (player.getItemBySlot(EquipmentSlot.FEET).is(EFFICIENT_BOOTS)) {
+                effort *= 1.15;
+            }
+            if (KineticGear.isAscendantHelmet(player.getItemBySlot(EquipmentSlot.HEAD))) {
+                effort *= 1.25;
+            }
         }
         return store.credit(window.sample(displacement.x, vertical, displacement.z, effort, profile), profile);
     }

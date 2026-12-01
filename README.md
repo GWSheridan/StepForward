@@ -76,6 +76,11 @@ netherite ingot. In worlds with Momentum and equipment perks enabled, the
 leggings increase forward acceleration by 25% when sprinting on the ground.
 They use zero KE.
 
+Assemble an **Ascendant Helmet** from an Ascendant Matrix, a spyglass,
+and a netherite ingot. With KE and equipment perks enabled, the helmet
+boosts energy earned from eligible movement by up to 25%. The world's
+generation limit, capacity, and equipment requirements still apply.
+
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a
 corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.

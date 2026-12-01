@@ -45,6 +45,7 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL, StepEquipment.reinforcedMaterial());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.QUANTUM_MATERIAL, StepEquipment.quantumMaterial());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_BOOTS_MATERIAL, StepEquipment.ascendantBootsMaterial());
+        Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_HELMET_MATERIAL, StepEquipment.ascendantHelmetMaterial());
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CHARGER, StepEquipment.charger());
@@ -87,6 +88,7 @@ public final class StepForwardFabric implements ModInitializer {
         var matrix = Registry.register(BuiltInRegistries.ITEM, StepEquipment.MATRIX, StepEquipment.matrix());
         var chestplate = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHESTPLATE, StepEquipment.chestplate());
         var ascendantLeggings = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASCENDANT_LEGGINGS, StepEquipment.ascendantLeggings());
+        var ascendantHelmet = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASCENDANT_HELMET, StepEquipment.ascendantHelmet());
         for (var upgrade : KineticUpgrade.values()) {
             Registry.register(BuiltInRegistries.ITEM, upgrade.itemId(), upgrade.createModule());
         }
@@ -98,6 +100,7 @@ public final class StepForwardFabric implements ModInitializer {
             entries.accept(ascendantBoots);
             entries.accept(chestplate);
             entries.accept(ascendantLeggings);
+            entries.accept(ascendantHelmet);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(workbench);

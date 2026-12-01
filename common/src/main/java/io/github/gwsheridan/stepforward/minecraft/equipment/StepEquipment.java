@@ -65,6 +65,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_chestplate");
     public static final ResourceLocation ASCENDANT_LEGGINGS =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_leggings");
+    public static final ResourceLocation ASCENDANT_HELMET =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_helmet");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
     public static final ResourceKey<ArmorMaterial> QUANTUM_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
@@ -77,6 +79,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant"));
     public static final ResourceKey<ArmorMaterial> ASCENDANT_BOOTS_MATERIAL =
         ResourceKey.create(Registries.ARMOR_MATERIAL, ASCENDANT_BOOTS);
+    public static final ResourceKey<ArmorMaterial> ASCENDANT_HELMET_MATERIAL =
+        ResourceKey.create(Registries.ARMOR_MATERIAL, ASCENDANT_HELMET);
 
     private StepEquipment() {}
 
@@ -220,5 +224,15 @@ public final class StepEquipment {
 
     public static Item ascendantLeggings() {
         return new AscendantLeggingsItem(materialHolder(ASCENDANT_MATERIAL));
+    }
+
+    public static ArmorMaterial ascendantHelmetMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 3), 13, SoundEvents.ARMOR_EQUIP_NETHERITE,
+            () -> Ingredient.of(Items.NETHERITE_SCRAP), List.of(new ArmorMaterial.Layer(ASCENDANT_HELMET)),
+            2.0F, 0.0F);
+    }
+
+    public static Item ascendantHelmet() {
+        return new AscendantHelmetItem(materialHolder(ASCENDANT_HELMET_MATERIAL));
     }
 }
