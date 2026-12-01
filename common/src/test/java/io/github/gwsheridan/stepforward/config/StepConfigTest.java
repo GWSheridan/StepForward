@@ -119,4 +119,33 @@ class StepConfigTest {
         Files.writeString(path, "technology.enabled=false\ncharger.enabled=maybe\n");
         assertThrows(IllegalArgumentException.class, () -> StepConfig.technology(path));
     }
+
+    @Test
+    void ascendantLandingMigratesToDefaultsAndReadsPartialOverrides() throws IOException {
+        Path path = directory.resolve(StepConfig.ASCENDANT_LANDING_FILE);
+        assertEquals(AscendantLandingSettings.DEFAULT, StepConfig.ascendantLanding(path));
+        assertTrue(Files.readString(path).contains("# energy-cost=5"));
+
+        String overrides = "energy-cost=7\nreduction-percent=75\n";
+        Files.writeString(path, overrides);
+        var settings = StepConfig.ascendantLanding(path);
+        assertEquals(new AscendantLandingSettings(true, 7, 4, 75), settings);
+        assertEquals(7_000, settings.costUnits());
+        assertEquals(3.0F, settings.remainingDamage(12.0F));
+        assertEquals(overrides, Files.readString(path));
+    }
+
+    @Test
+    void ascendantLandingValidatesBoundariesAndAllowsAFreeAssist() throws IOException {
+        Path path = directory.resolve(StepConfig.ASCENDANT_LANDING_FILE);
+        Files.writeString(path, "enabled=true\nenergy-cost=0\nminimum-damage=1\nreduction-percent=99\n");
+        assertEquals(new AscendantLandingSettings(true, 0, 1, 99), StepConfig.ascendantLanding(path));
+        for (String invalid : new String[] {
+            "enabled=maybe", "energy-cost=-1", "energy-cost=10001", "minimum-damage=0",
+            "reduction-percent=0", "reduction-percent=100"
+        }) {
+            Files.writeString(path, invalid + "\n");
+            assertThrows(IllegalArgumentException.class, () -> StepConfig.ascendantLanding(path), invalid);
+        }
+    }
 }

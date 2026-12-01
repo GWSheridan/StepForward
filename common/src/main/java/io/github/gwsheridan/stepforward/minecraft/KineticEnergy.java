@@ -1,7 +1,8 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
-import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.gwsheridan.stepforward.config.AscendantLandingSettings;
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
@@ -24,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class KineticEnergy {
     private static final int MAX_LANDING_RECOVERY = 4 * EnergyProfile.UNITS_PER_KE;
-    private static final int LANDING_PROTECTION_COST = 5 * EnergyProfile.UNITS_PER_KE;
     private static final TagKey<Item> GENERATION_EQUIPMENT = TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "energy_generation_equipment"));
     private static final TagKey<Item> EFFICIENT_BOOTS = TagKey.create(Registries.ITEM,
@@ -127,21 +127,22 @@ public final class KineticEnergy {
         return store.credit(requested, profile);
     }
 
-    public static boolean tryLandingProtection(ServerPlayer player) {
-        if (player.isCreative() || player.isSpectator() || !KineticGear.wearsFullAscendantSet(player)
-            || !StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
-            return false;
+    public static AscendantLandingSettings tryLandingProtection(ServerPlayer player, float damage) {
+        var settings = StepServer.ascendantLanding(player.server);
+        if (!settings.enabled() || damage < settings.minimumDamage() || player.isCreative()
+            || player.isSpectator() || !KineticGear.wearsFullAscendantSet(player)) {
+            return null;
         }
-        EnergyProfile profile = policy(player);
-        return profile.enabled()
-            && ((StepPlayer) player).stepforward$energy().store.pay(LANDING_PROTECTION_COST, false, profile);
+        var energy = ((StepPlayer) player).stepforward$energy();
+        return energy.store.pay(settings.costUnits(), false, policy(player)) ? settings : null;
     }
 
-    public static void finishLandingProtection(ServerPlayer player, boolean damageTaken) {
+    public static void finishLandingProtection(ServerPlayer player, AscendantLandingSettings settings, boolean damageTaken) {
         if (damageTaken) {
-            player.displayClientMessage(Component.translatable("stepforward.ascendant.landing_protected"), true);
-        } else {
-            ((StepPlayer) player).stepforward$energy().transferIn(LANDING_PROTECTION_COST, policy(player));
+            player.displayClientMessage(Component.translatableWithFallback("stepforward.ascendant.landing_charge",
+                "Ascendant landing assist used %s KE", settings.energyCost()), true);
+        } else if (settings.costUnits() > 0) {
+            ((StepPlayer) player).stepforward$energy().transferIn(settings.costUnits(), policy(player));
         }
     }
 

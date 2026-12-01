@@ -82,10 +82,12 @@ boosts energy earned from eligible movement by up to 25%. The world's
 generation limit, capacity, and equipment requirements still apply.
 
 Wear all four Ascendant pieces to enable powered landings in worlds with KE
-and equipment perks enabled. On ordinary falls that would deal at least 4
-damage before enchantments, the full set halves the damage for 5 KE drawn
-from above the emergency reserve. The boots recover landing KE on unpowered
-falls. A powered landing that deals no damage costs zero KE.
+and equipment perks enabled. By default, the full set halves fall damage
+when an ordinary fall would deal at least 4 damage before enchantments. It
+draws 5 KE from above the emergency reserve. The boots recover KE on unpowered
+falls. A powered landing that deals no damage costs zero KE. Use
+`/stepforward landing` to see the world's rules.
+Operators can [tune powered landings](docs/modpack-support.md#powered-ascendant-landings).
 
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a

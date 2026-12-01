@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import io.github.gwsheridan.stepforward.config.AbilitySettings;
+import io.github.gwsheridan.stepforward.config.AscendantLandingSettings;
 import io.github.gwsheridan.stepforward.config.ExternalEnergySettings;
 import io.github.gwsheridan.stepforward.config.StepConfig;
 import io.github.gwsheridan.stepforward.config.TechnologySettings;
@@ -39,7 +40,7 @@ public final class StepServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String EXTERNAL_ENERGY_FILE = "stepforward-external-energy.properties";
     private static final ConfiguredWorld DEFAULT = new ConfiguredWorld(WorldPreset.VANILLA_PLUS, WorldMovementSettings.DEFAULT,
-        ExternalEnergySettings.DEFAULT, Map.of());
+        ExternalEnergySettings.DEFAULT, AscendantLandingSettings.DEFAULT, Map.of());
     private static final Map<MinecraftServer, ConfiguredWorld> POLICIES = new IdentityHashMap<>();
 
     private StepServer() {}
@@ -94,8 +95,15 @@ public final class StepServer {
             externalEnergy = ExternalEnergySettings.DEFAULT;
             LOGGER.error("External energy settings could not load. Charger power input stays disabled until settings are reloaded.", exception);
         }
+        AscendantLandingSettings ascendantLanding;
+        try {
+            ascendantLanding = StepConfig.ascendantLanding(configPath(server, StepConfig.ASCENDANT_LANDING_FILE));
+        } catch (IOException | IllegalArgumentException exception) {
+            ascendantLanding = AscendantLandingSettings.DISABLED;
+            LOGGER.error("Ascendant landing settings could not load. Powered landings stay disabled until settings are reloaded.", exception);
+        }
         POLICIES.put(server, new ConfiguredWorld(preset, new WorldMovementSettings(stepping, momentum, abilities, energy, technology),
-            externalEnergy, MomentumSurfaces.snapshot()));
+            externalEnergy, ascendantLanding, MomentumSurfaces.snapshot()));
     }
 
     public static void stop(MinecraftServer server) {
@@ -126,6 +134,7 @@ public final class StepServer {
             .then(literal("compatibility").executes(context -> StepDiagnostics.compatibility(context.getSource(), modVersion)))
             .then(literal("conflicts").executes(context -> StepDiagnostics.conflicts(context.getSource())))
             .then(literal("energy").executes(context -> KineticEnergy.report(context.getSource())))
+            .then(literal("landing").executes(context -> reportLanding(context.getSource())))
             .then(literal("reset").requires(source -> source.hasPermission(2)).then(literal("energy")
                 .then(literal("confirm").executes(context -> {
                     var player = context.getSource().getPlayerOrException();
@@ -211,7 +220,8 @@ public final class StepServer {
         try {
             WorldPreset preset = StepConfig.preset(configPath(server, StepConfig.PRESET_FILE));
             apply(server, preset, StepConfig.world(configDirectory(server), preset),
-                StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE)), send);
+                StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE)),
+                StepConfig.ascendantLanding(configPath(server, StepConfig.ASCENDANT_LANDING_FILE)), send);
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
@@ -226,6 +236,15 @@ public final class StepServer {
         return 1;
     }
 
+    private static int reportLanding(CommandSourceStack source) {
+        var landing = ascendantLanding(source.getServer());
+        source.sendSuccess(() -> landing.enabled()
+            ? Component.translatable("stepforward.command.landing_rules",
+                landing.energyCost(), landing.reductionPercent(), landing.minimumDamage())
+            : Component.translatable("stepforward.command.landing_disabled"), false);
+        return 1;
+    }
+
     private static int changePreset(CommandSourceStack source, String id, BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
         WorldPreset preset = WorldPreset.byId(id).orElse(null);
         if (preset == null) {
@@ -235,22 +254,25 @@ public final class StepServer {
         MinecraftServer server = source.getServer();
         WorldMovementSettings settings;
         ExternalEnergySettings externalEnergy;
+        AscendantLandingSettings ascendantLanding;
         try {
             settings = StepConfig.world(configDirectory(server), preset);
             externalEnergy = StepConfig.externalEnergy(configPath(server, EXTERNAL_ENERGY_FILE));
+            ascendantLanding = StepConfig.ascendantLanding(configPath(server, StepConfig.ASCENDANT_LANDING_FILE));
             StepConfig.savePreset(configPath(server, StepConfig.PRESET_FILE), preset);
         } catch (IOException | IllegalArgumentException exception) {
             source.sendFailure(Component.translatable("stepforward.command.reload_failed", exception.getMessage()));
             return 0;
         }
-        apply(server, preset, settings, externalEnergy, send);
+        apply(server, preset, settings, externalEnergy, ascendantLanding, send);
         source.sendSuccess(() -> Component.translatable("stepforward.command.preset_applied", preset.id()), true);
         return 1;
     }
 
     private static void apply(MinecraftServer server, WorldPreset preset, WorldMovementSettings settings, ExternalEnergySettings externalEnergy,
+                              AscendantLandingSettings ascendantLanding,
                               BiConsumer<ServerPlayer, StepNetwork.Policy> send) {
-        POLICIES.put(server, new ConfiguredWorld(preset, settings, externalEnergy, surfaces(server)));
+        POLICIES.put(server, new ConfiguredWorld(preset, settings, externalEnergy, ascendantLanding, surfaces(server)));
         server.getPlayerList().getPlayers().forEach(player -> sync(player, send));
     }
 
@@ -266,6 +288,15 @@ public final class StepServer {
             return ExternalEnergySettings.DEFAULT;
         }
         return world.externalEnergy();
+    }
+
+    static AscendantLandingSettings ascendantLanding(MinecraftServer server) {
+        var world = POLICIES.getOrDefault(server, DEFAULT);
+        var settings = world.settings();
+        if (!settings.energy().enabled() || !settings.technology().enabled(TechnologySettings.Feature.EQUIPMENT)) {
+            return AscendantLandingSettings.DISABLED;
+        }
+        return world.ascendantLanding();
     }
 
     static Map<ResourceLocation, Float> surfaces(MinecraftServer server) {
@@ -285,5 +316,6 @@ public final class StepServer {
     }
 
     private record ConfiguredWorld(WorldPreset preset, WorldMovementSettings settings, ExternalEnergySettings externalEnergy,
+                                   AscendantLandingSettings ascendantLanding,
                                    Map<ResourceLocation, Float> surfaces) {}
 }

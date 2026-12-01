@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 
 public final class StepConfig {
     public static final String PRESET_FILE = "stepforward-preset.properties";
+    public static final String ASCENDANT_LANDING_FILE = "stepforward-ascendant-landing.properties";
     private static final String PRESET_HEADER = "# World preset: classic, vanilla-plus, or technology\n";
     private static final String SERVER_DEFAULTS = """
         # Step Forward movement policy for this world
@@ -244,6 +245,17 @@ public final class StepConfig {
         return new ExternalEnergySettings(flag(values, "enabled", fallback.enabled()),
             Integer.parseInt(values.getProperty("milli-ke-per-unit", Integer.toString(fallback.milliKePerUnit()))),
             Integer.parseInt(values.getProperty("input-per-tick", Integer.toString(fallback.inputPerTick()))));
+    }
+
+    public static AscendantLandingSettings ascendantLanding(Path path) throws IOException {
+        var defaults = AscendantLandingSettings.DEFAULT;
+        Properties values = read(path, "# Powered landings for the full Ascendant set\n# enabled=" + defaults.enabled()
+            + "\n# energy-cost=" + defaults.energyCost() + "\n# minimum-damage=" + defaults.minimumDamage()
+            + "\n# reduction-percent=" + defaults.reductionPercent() + "\n");
+        return new AscendantLandingSettings(flag(values, "enabled", defaults.enabled()),
+            Integer.parseInt(values.getProperty("energy-cost", Integer.toString(defaults.energyCost()))),
+            Integer.parseInt(values.getProperty("minimum-damage", Integer.toString(defaults.minimumDamage()))),
+            Integer.parseInt(values.getProperty("reduction-percent", Integer.toString(defaults.reductionPercent()))));
     }
 
     public static TechnologySettings technology(Path path, boolean defaultMasterEnabled) throws IOException {

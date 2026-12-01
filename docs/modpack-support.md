@@ -162,3 +162,22 @@ Edit the world's `serverconfig/stepforward-technology.properties` and run `/step
 | `equipment.enabled` | Gear perks such as Kinetic step height, Padded Soles fall protection, Jump Spring strength, and equipment energy bonuses. |
 
 Vanilla Plus and Technology default all entries to `true`. Classic defaults the master switch to `false`. The switches govern gameplay access and perks. Crafting recipes remain available to datapacks, and equipment keeps its ordinary armour attributes. Setting `technology.enabled=false` with the default movement settings gives players basic Step Assist from first spawn without the technology systems.
+
+### Powered Ascendant landings
+
+Edit `serverconfig/stepforward-ascendant-landing.properties` and run
+`/stepforward reload` as an operator. Players can view the effective rules
+with `/stepforward landing`.
+
+| Setting | Default | Valid values |
+| --- | --- | --- |
+| `enabled` | `true` | `true` or `false` |
+| `energy-cost` | `5` | 0 to 10,000 whole KE |
+| `minimum-damage` | `4` | Positive whole damage points after fall-related attributes and before enchantments |
+| `reduction-percent` | `50` | 1 to 99 whole percent |
+
+The assist requires all four Ascendant pieces, enabled KE and equipment
+perks, and enough KE above the emergency reserve to cover the cost. A cost
+of zero makes the assist free in KE-enabled worlds. An invalid edit rejects
+the reload and keeps the active settings. Preset changes preserve the file
+and apply the new preset's energy and equipment rules.

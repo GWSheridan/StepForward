@@ -1,5 +1,6 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
+import io.github.gwsheridan.stepforward.config.AscendantLandingSettings;
 import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
@@ -33,7 +34,7 @@ abstract class LivingEntityMixin implements StepHeightAccess {
     @Unique
     private float stepforward$absorptionBeforeLanding;
     @Unique
-    private boolean stepforward$poweredLanding;
+    private AscendantLandingSettings stepforward$poweredLanding;
 
     @Override
     public StepAttributes stepforward$stepAttributes() {
@@ -46,7 +47,7 @@ abstract class LivingEntityMixin implements StepHeightAccess {
         if ((Object) this instanceof ServerPlayer player) {
             stepforward$healthBeforeLanding = player.getHealth();
             stepforward$absorptionBeforeLanding = player.getAbsorptionAmount();
-            stepforward$poweredLanding = false;
+            stepforward$poweredLanding = null;
         }
     }
 
@@ -55,10 +56,13 @@ abstract class LivingEntityMixin implements StepHeightAccess {
     private void stepforward$protectLanding(Args args) {
         if ((Object) this instanceof ServerPlayer player) {
             DamageSource source = args.get(0);
-            float damage = args.get(1);
-            if (damage >= 4.0F && source.is(DamageTypes.FALL) && KineticEnergy.tryLandingProtection(player)) {
-                stepforward$poweredLanding = true;
-                args.set(1, damage * 0.5F);
+            if (source.is(DamageTypes.FALL)) {
+                float damage = args.get(1);
+                var settings = KineticEnergy.tryLandingProtection(player, damage);
+                if (settings != null) {
+                    stepforward$poweredLanding = settings;
+                    args.set(1, settings.remainingDamage(damage));
+                }
             }
         }
     }
@@ -68,8 +72,10 @@ abstract class LivingEntityMixin implements StepHeightAccess {
                                             CallbackInfoReturnable<Boolean> callback) {
         if ((Object) this instanceof ServerPlayer player) {
             float healthLost = stepforward$healthBeforeLanding - player.getHealth();
-            if (stepforward$poweredLanding) {
-                KineticEnergy.finishLandingProtection(player,
+            var protection = stepforward$poweredLanding;
+            if (protection != null) {
+                stepforward$poweredLanding = null;
+                KineticEnergy.finishLandingProtection(player, protection,
                     healthLost > 0 || player.getAbsorptionAmount() < stepforward$absorptionBeforeLanding);
             } else if (callback.getReturnValueZ()) {
                 KineticEnergy.recoverLanding(player, healthLost);
