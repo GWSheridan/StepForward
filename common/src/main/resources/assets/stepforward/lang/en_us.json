@@ -41,6 +41,8 @@
   "item.stepforward.ascendant_leggings.acceleration": "Accelerate 25% faster in a grounded sprint with Momentum enabled.",
   "item.stepforward.ascendant_helmet": "Ascendant Helmet",
   "item.stepforward.ascendant_helmet.generation": "Earn up to 25% more KE from eligible movement with equipment perks enabled.",
+  "item.stepforward.ascendant_chestplate.landing_protection": "Wear all four Ascendant pieces to halve heavy fall damage for 5 KE.",
+  "stepforward.ascendant.landing_protected": "Ascendant landing assist used 5 KE",
   "item.stepforward.kinetic_core": "Kinetic Core",
   "item.stepforward.kinetic_core.storage": "Stored energy %s / %s KE",
   "item.stepforward.kinetic_core.controls": "Sneak-use to charge. Use to discharge.",

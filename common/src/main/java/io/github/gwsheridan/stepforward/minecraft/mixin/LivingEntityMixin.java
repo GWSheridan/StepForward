@@ -9,6 +9,7 @@ import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +17,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin implements StepHeightAccess {
@@ -27,6 +30,10 @@ abstract class LivingEntityMixin implements StepHeightAccess {
     private boolean stepforward$gearSuppressed;
     @Unique
     private float stepforward$healthBeforeLanding;
+    @Unique
+    private float stepforward$absorptionBeforeLanding;
+    @Unique
+    private boolean stepforward$poweredLanding;
 
     @Override
     public StepAttributes stepforward$stepAttributes() {
@@ -38,14 +45,35 @@ abstract class LivingEntityMixin implements StepHeightAccess {
                                             CallbackInfoReturnable<Boolean> callback) {
         if ((Object) this instanceof ServerPlayer player) {
             stepforward$healthBeforeLanding = player.getHealth();
+            stepforward$absorptionBeforeLanding = player.getAbsorptionAmount();
+            stepforward$poweredLanding = false;
+        }
+    }
+
+    @ModifyArgs(method = "causeFallDamage", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    private void stepforward$protectLanding(Args args) {
+        if ((Object) this instanceof ServerPlayer player) {
+            DamageSource source = args.get(0);
+            float damage = args.get(1);
+            if (damage >= 4.0F && source.is(DamageTypes.FALL) && KineticEnergy.tryLandingProtection(player)) {
+                stepforward$poweredLanding = true;
+                args.set(1, damage * 0.5F);
+            }
         }
     }
 
     @Inject(method = "causeFallDamage", at = @At("RETURN"))
     private void stepforward$recoverLanding(float distance, float multiplier, DamageSource source,
                                             CallbackInfoReturnable<Boolean> callback) {
-        if (callback.getReturnValueZ() && (Object) this instanceof ServerPlayer player) {
-            KineticEnergy.recoverLanding(player, stepforward$healthBeforeLanding - player.getHealth());
+        if ((Object) this instanceof ServerPlayer player) {
+            float healthLost = stepforward$healthBeforeLanding - player.getHealth();
+            if (stepforward$poweredLanding) {
+                KineticEnergy.finishLandingProtection(player,
+                    healthLost > 0 || player.getAbsorptionAmount() < stepforward$absorptionBeforeLanding);
+            } else if (callback.getReturnValueZ()) {
+                KineticEnergy.recoverLanding(player, healthLost);
+            }
         }
     }
 

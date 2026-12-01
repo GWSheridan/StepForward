@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class KineticEnergy {
     private static final int MAX_LANDING_RECOVERY = 4 * EnergyProfile.UNITS_PER_KE;
+    private static final int LANDING_PROTECTION_COST = 5 * EnergyProfile.UNITS_PER_KE;
     private static final TagKey<Item> GENERATION_EQUIPMENT = TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "energy_generation_equipment"));
     private static final TagKey<Item> EFFICIENT_BOOTS = TagKey.create(Registries.ITEM,
@@ -124,6 +125,24 @@ public final class KineticEnergy {
 
     public int transferIn(int requested, EnergyProfile profile) {
         return store.credit(requested, profile);
+    }
+
+    public static boolean tryLandingProtection(ServerPlayer player) {
+        if (player.isCreative() || player.isSpectator() || !KineticGear.wearsFullAscendantSet(player)
+            || !StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
+            return false;
+        }
+        EnergyProfile profile = policy(player);
+        return profile.enabled()
+            && ((StepPlayer) player).stepforward$energy().store.pay(LANDING_PROTECTION_COST, false, profile);
+    }
+
+    public static void finishLandingProtection(ServerPlayer player, boolean damageTaken) {
+        if (damageTaken) {
+            player.displayClientMessage(Component.translatable("stepforward.ascendant.landing_protected"), true);
+        } else {
+            ((StepPlayer) player).stepforward$energy().transferIn(LANDING_PROTECTION_COST, policy(player));
+        }
     }
 
     public static void recoverLanding(ServerPlayer player, float healthLost) {

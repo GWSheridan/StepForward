@@ -81,6 +81,12 @@ and a netherite ingot. With KE and equipment perks enabled, the helmet
 boosts energy earned from eligible movement by up to 25%. The world's
 generation limit, capacity, and equipment requirements still apply.
 
+Wear all four Ascendant pieces to enable powered landings in worlds with KE
+and equipment perks enabled. On ordinary falls that would deal at least 4
+damage before enchantments, the full set halves the damage for 5 KE drawn
+from above the emergency reserve. The boots recover landing KE on unpowered
+falls. A powered landing that deals no damage costs zero KE.
+
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a
 corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.

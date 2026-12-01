@@ -1,9 +1,11 @@
 package io.github.gwsheridan.stepforward.minecraft.equipment;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +32,13 @@ public final class KineticGear {
 
     public static boolean isAscendantHelmet(ItemStack stack) {
         return stack.getItem() instanceof AscendantHelmetItem;
+    }
+
+    public static boolean wearsFullAscendantSet(Player player) {
+        return isAscendantBoots(player.getItemBySlot(EquipmentSlot.FEET))
+            && isAscendantLeggings(player.getItemBySlot(EquipmentSlot.LEGS))
+            && isAscendantHelmet(player.getItemBySlot(EquipmentSlot.HEAD))
+            && player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
     }
 
     public static void suppressBoots(ServerPlayer player) {

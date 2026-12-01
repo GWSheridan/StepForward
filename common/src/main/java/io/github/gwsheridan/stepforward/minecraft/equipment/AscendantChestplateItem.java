@@ -17,5 +17,6 @@ final class AscendantChestplateItem extends ArmorItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("item.stepforward.ascendant_chestplate.efficiency"));
+        tooltip.add(Component.translatable("item.stepforward.ascendant_chestplate.landing_protection"));
     }
 }
