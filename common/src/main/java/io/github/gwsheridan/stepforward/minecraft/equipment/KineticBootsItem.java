@@ -41,9 +41,11 @@ final class KineticBootsItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        if (getMaterial().is(StepEquipment.QUANTUM_MATERIAL)) {
+        if (KineticGear.hasAerialPerks(stack)) {
             tooltip.add(Component.translatable("item.stepforward.quantum_boots.steering"));
             tooltip.add(Component.translatable("item.stepforward.quantum_boots.efficiency"));
+            tooltip.add(Component.translatable(KineticGear.isAscendantBoots(stack)
+                ? "item.stepforward.ascendant_boots.recovery" : "item.stepforward.quantum_boots.ascendant_upgrade"));
         } else {
             tooltip.add(Component.translatable("item.stepforward.kinetic_boots.quantum_conversion"));
         }

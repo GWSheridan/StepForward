@@ -1,0 +1,9 @@
+{
+  "type": "stepforward:ascendant_boots_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "stepforward:quantum_boots" },
+    { "item": "stepforward:ascendant_matrix" }
+  ],
+  "result": { "id": "stepforward:ascendant_boots", "count": 1 }
+}

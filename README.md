@@ -65,6 +65,11 @@ maximum is +0.25 blocks. Each choice is saved on the boots in the station.
 The Ascendant Assembly Station makes an Ascendant Matrix and an Ascendant
 Chestplate from late-game materials. The chestplate provides armour and
 reduces movement ability costs by 25% in worlds with Kinetic Energy enabled.
+Combine Quantum Boots and an Ascendant Matrix in the station to make
+**Ascendant Boots**. They carry forward the Quantum aerial perks, fitted
+upgrades, calibration, and saved item data. With equipment and KE enabled,
+a surviving wearer recovers 1 KE per point of health lost to a landing, up
+to 4 KE per landing. Harmless landings yield zero KE.
 
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a

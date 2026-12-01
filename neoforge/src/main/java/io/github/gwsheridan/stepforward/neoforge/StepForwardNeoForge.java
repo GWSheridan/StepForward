@@ -49,6 +49,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.MECHANICAL_MATERIAL.location(), StepEquipment::mechanicalMaterial);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL.location(), StepEquipment::reinforcedMaterial);
             event.register(Registries.ARMOR_MATERIAL, StepEquipment.QUANTUM_MATERIAL.location(), StepEquipment::quantumMaterial);
+            event.register(Registries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_BOOTS_MATERIAL.location(), StepEquipment::ascendantBootsMaterial);
             event.register(Registries.BLOCK, StepEquipment.WORKBENCH, StepEquipment::workbench);
             event.register(Registries.MENU, StepEquipment.WORKBENCH, () -> WorkbenchMenu.TYPE);
             event.register(Registries.BLOCK, StepEquipment.CHARGER, StepEquipment::charger);
@@ -62,6 +63,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.MENU, StepEquipment.ASSEMBLY, () -> AssemblyMenu.TYPE);
             event.register(Registries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.TYPE);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, () -> AssemblyRecipe.SERIALIZER);
+            event.register(Registries.RECIPE_SERIALIZER, StepEquipment.ASCENDANT_BOOTS_UPGRADE, () -> AssemblyRecipe.BOOT_UPGRADE_SERIALIZER);
             event.register(Registries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.TYPE);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, () -> WorkbenchUpgradeRecipe.SERIALIZER);
             event.register(Registries.RECIPE_SERIALIZER, StepEquipment.APPLY_PADDED_SOLES, () -> PaddedSolesRecipe.SERIALIZER);
@@ -75,6 +77,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ITEM, StepEquipment.JUMP_SPRING, StepEquipment::jumpSpring);
             event.register(Registries.ITEM, StepEquipment.BOOTS, StepEquipment::boots);
             event.register(Registries.ITEM, StepEquipment.QUANTUM_BOOTS, StepEquipment::quantumBoots);
+            event.register(Registries.ITEM, StepEquipment.ASCENDANT_BOOTS, StepEquipment::ascendantBoots);
             event.register(Registries.ITEM, StepEquipment.CORE, StepEquipment::core);
             event.register(Registries.ITEM, StepEquipment.WORKBENCH, StepEquipment::workbenchItem);
             event.register(Registries.ITEM, StepEquipment.CHARGER, StepEquipment::chargerItem);
@@ -93,6 +96,7 @@ public final class StepForwardNeoForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.REINFORCED_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.QUANTUM_BOOTS));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {

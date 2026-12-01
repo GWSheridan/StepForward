@@ -44,6 +44,7 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.MECHANICAL_MATERIAL, StepEquipment.mechanicalMaterial());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.REINFORCED_MATERIAL, StepEquipment.reinforcedMaterial());
         Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.QUANTUM_MATERIAL, StepEquipment.quantumMaterial());
+        Registry.register(BuiltInRegistries.ARMOR_MATERIAL, StepEquipment.ASCENDANT_BOOTS_MATERIAL, StepEquipment.ascendantBootsMaterial());
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.WORKBENCH, StepEquipment.workbench());
         Registry.register(BuiltInRegistries.MENU, StepEquipment.WORKBENCH, WorkbenchMenu.TYPE);
         Registry.register(BuiltInRegistries.BLOCK, StepEquipment.CHARGER, StepEquipment.charger());
@@ -62,6 +63,7 @@ public final class StepForwardFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.MENU, StepEquipment.ASSEMBLY, AssemblyMenu.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.ASSEMBLY_RECIPE, AssemblyRecipe.SERIALIZER);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.ASCENDANT_BOOTS_UPGRADE, AssemblyRecipe.BOOT_UPGRADE_SERIALIZER);
         Registry.register(BuiltInRegistries.RECIPE_TYPE, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.TYPE);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.WORKBENCH_RECIPE, WorkbenchUpgradeRecipe.SERIALIZER);
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, StepEquipment.APPLY_PADDED_SOLES, PaddedSolesRecipe.SERIALIZER);
@@ -75,6 +77,7 @@ public final class StepForwardFabric implements ModInitializer {
         var jumpSpring = Registry.register(BuiltInRegistries.ITEM, StepEquipment.JUMP_SPRING, StepEquipment.jumpSpring());
         var boots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.BOOTS, StepEquipment.boots());
         var quantumBoots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.QUANTUM_BOOTS, StepEquipment.quantumBoots());
+        var ascendantBoots = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASCENDANT_BOOTS, StepEquipment.ascendantBoots());
         var core = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CORE, StepEquipment.core());
         var workbench = Registry.register(BuiltInRegistries.ITEM, StepEquipment.WORKBENCH, StepEquipment.workbenchItem());
         var charger = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHARGER, StepEquipment.chargerItem());
@@ -91,6 +94,7 @@ public final class StepForwardFabric implements ModInitializer {
             entries.accept(reinforcedBoots);
             entries.accept(boots);
             entries.accept(quantumBoots);
+            entries.accept(ascendantBoots);
             entries.accept(chestplate);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {

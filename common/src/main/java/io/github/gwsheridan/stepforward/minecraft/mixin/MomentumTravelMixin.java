@@ -54,7 +54,7 @@ abstract class MomentumTravelMixin {
         }
         if (!player.onGround()) {
             if (!player.isInLava() && StepAssist.equipmentPerksEnabled(player)
-                && KineticGear.isQuantumBoots(player.getItemBySlot(EquipmentSlot.FEET))) {
+                && KineticGear.hasAerialPerks(player.getItemBySlot(EquipmentSlot.FEET))) {
                 return Math.min(1.0, profile.airControl() * 1.5);
             }
             return profile.airControl();

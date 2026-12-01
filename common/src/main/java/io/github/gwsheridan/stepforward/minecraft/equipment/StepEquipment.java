@@ -44,6 +44,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots_conversion");
     public static final ResourceLocation QUANTUM_BOOTS =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "quantum_boots");
+    public static final ResourceLocation ASCENDANT_BOOTS =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
     public static final ResourceLocation CHARGER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_charger");
@@ -54,6 +56,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly_station");
     public static final ResourceLocation ASSEMBLY_RECIPE =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_assembly");
+    public static final ResourceLocation ASCENDANT_BOOTS_UPGRADE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_boots_upgrade");
     public static final ResourceLocation WORKBENCH_RECIPE =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "workbench_upgrade");
     public static final ResourceLocation MATRIX = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_matrix");
@@ -69,6 +73,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "reinforced"));
     public static final ResourceKey<ArmorMaterial> ASCENDANT_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant"));
+    public static final ResourceKey<ArmorMaterial> ASCENDANT_BOOTS_MATERIAL =
+        ResourceKey.create(Registries.ARMOR_MATERIAL, ASCENDANT_BOOTS);
 
     private StepEquipment() {}
 
@@ -120,6 +126,16 @@ public final class StepEquipment {
 
     public static Item quantumBoots() {
         return new KineticBootsItem(materialHolder(QUANTUM_MATERIAL), 28);
+    }
+
+    public static ArmorMaterial ascendantBootsMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 3), 13, SoundEvents.ARMOR_EQUIP_NETHERITE,
+            () -> Ingredient.of(Items.NETHERITE_SCRAP), List.of(new ArmorMaterial.Layer(ASCENDANT_BOOTS)),
+            2.0F, 0.0F);
+    }
+
+    public static Item ascendantBoots() {
+        return new KineticBootsItem(materialHolder(ASCENDANT_BOOTS_MATERIAL), 34);
     }
 
     private static net.minecraft.core.Holder<ArmorMaterial> materialHolder(ResourceKey<ArmorMaterial> material) {

@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class KineticEnergy {
+    private static final int MAX_LANDING_RECOVERY = 4 * EnergyProfile.UNITS_PER_KE;
     private static final TagKey<Item> GENERATION_EQUIPMENT = TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "energy_generation_equipment"));
     private static final TagKey<Item> EFFICIENT_BOOTS = TagKey.create(Registries.ITEM,
@@ -90,7 +91,7 @@ public final class KineticEnergy {
         if (StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
             var boots = player.getItemBySlot(EquipmentSlot.FEET);
             discount = KineticUpgrade.ENERGY_EFFICIENCY.installedStrength(boots);
-            if (aerial && KineticGear.isQuantumBoots(boots)) {
+            if (aerial && KineticGear.hasAerialPerks(boots)) {
                 discount = Math.max(discount, 30);
             }
             if (player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE))) {
@@ -118,6 +119,18 @@ public final class KineticEnergy {
 
     public int transferIn(int requested, EnergyProfile profile) {
         return store.credit(requested, profile);
+    }
+
+    public static void recoverLanding(ServerPlayer player, float healthLost) {
+        if (healthLost > 0 && player.isAlive() && !player.isCreative() && !player.isSpectator()
+            && KineticGear.isAscendantBoots(player.getItemBySlot(EquipmentSlot.FEET))
+            && StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
+            EnergyProfile profile = policy(player);
+            if (profile.enabled()) {
+                int units = Math.min(MAX_LANDING_RECOVERY, Math.round(healthLost * EnergyProfile.UNITS_PER_KE));
+                ((StepPlayer) player).stepforward$energy().transferIn(units, profile);
+            }
+        }
     }
 
     public void resetMovement() {

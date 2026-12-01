@@ -6,6 +6,8 @@ Step Forward uses Minecraft 1.21.1 datapacks for crafting, the Ascendant Assembl
 
 Replace a recipe using the same namespace and path, such as `data/stepforward/recipe/kinetic_boots.json`. Assembly Station recipes use the `stepforward:ascendant_assembly` type with the same ingredient and result format as a shapeless recipe. The station accepts up to three ingredients.
 
+The Ascendant Boots upgrade uses `stepforward:ascendant_boots_upgrade` with the same recipe format. This type requires exactly one Quantum Boots input and one Ascendant Boots output. It carries the input boots' saved components into the output and then applies any components specified in the recipe's result.
+
 Add items to the shared tags under `data/stepforward/tags/item/` to give players more ingredient choices across the recipes that use them. Set `replace` to `true` in your tag file to supply the entire list.
 
 | Tag | Default member |

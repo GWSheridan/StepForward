@@ -15,6 +15,15 @@ public final class KineticGear {
         return stack.getItem() instanceof KineticBootsItem boots && boots.getMaterial().is(StepEquipment.QUANTUM_MATERIAL);
     }
 
+    public static boolean isAscendantBoots(ItemStack stack) {
+        return stack.getItem() instanceof KineticBootsItem boots
+            && boots.getMaterial().is(StepEquipment.ASCENDANT_BOOTS_MATERIAL);
+    }
+
+    public static boolean hasAerialPerks(ItemStack stack) {
+        return isQuantumBoots(stack) || isAscendantBoots(stack);
+    }
+
     public static void suppressBoots(ServerPlayer player) {
         remove(player, Attributes.STEP_HEIGHT, KineticBootsItem.STEP_HEIGHT);
         remove(player, Attributes.STEP_HEIGHT, KineticUpgrade.STEP_HEIGHT.modifierId());

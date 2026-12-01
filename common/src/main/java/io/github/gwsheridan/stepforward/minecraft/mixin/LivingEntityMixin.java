@@ -1,12 +1,14 @@
 package io.github.gwsheridan.stepforward.minecraft.mixin;
 
 import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
+import io.github.gwsheridan.stepforward.minecraft.KineticEnergy;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
 import io.github.gwsheridan.stepforward.minecraft.StepAttributes;
 import io.github.gwsheridan.stepforward.minecraft.StepHeightAccess;
 import io.github.gwsheridan.stepforward.minecraft.StepServer;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -23,10 +25,28 @@ abstract class LivingEntityMixin implements StepHeightAccess {
     private StepAttributes stepforward$attributes;
     @Unique
     private boolean stepforward$gearSuppressed;
+    @Unique
+    private float stepforward$healthBeforeLanding;
 
     @Override
     public StepAttributes stepforward$stepAttributes() {
         return stepforward$attributes;
+    }
+
+    @Inject(method = "causeFallDamage", at = @At("HEAD"))
+    private void stepforward$measureLanding(float distance, float multiplier, DamageSource source,
+                                            CallbackInfoReturnable<Boolean> callback) {
+        if ((Object) this instanceof ServerPlayer player) {
+            stepforward$healthBeforeLanding = player.getHealth();
+        }
+    }
+
+    @Inject(method = "causeFallDamage", at = @At("RETURN"))
+    private void stepforward$recoverLanding(float distance, float multiplier, DamageSource source,
+                                            CallbackInfoReturnable<Boolean> callback) {
+        if (callback.getReturnValueZ() && (Object) this instanceof ServerPlayer player) {
+            KineticEnergy.recoverLanding(player, stepforward$healthBeforeLanding - player.getHealth());
+        }
     }
 
     @Inject(method = "maxUpStep", at = @At("HEAD"))
