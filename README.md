@@ -71,6 +71,11 @@ upgrades, calibration, and saved item data. With equipment and KE enabled,
 a surviving wearer recovers 1 KE per point of health lost to a landing, up
 to 4 KE per landing. Harmless landings yield zero KE.
 
+Assemble **Ascendant Leggings** from an Ascendant Matrix, a piston, and a
+netherite ingot. In worlds with Momentum and equipment perks enabled, the
+leggings increase forward acceleration by 25% when sprinting on the ground.
+They use zero KE.
+
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a
 corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.

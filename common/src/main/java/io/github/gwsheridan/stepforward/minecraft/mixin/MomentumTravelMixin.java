@@ -19,6 +19,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class MomentumTravelMixin {
     @Unique
     private MomentumState stepforward$momentum;
+    @Unique
+    private static final double SPRINT_ACCELERATION_MULTIPLIER = 1.25;
 
     @ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
     private Vec3 stepforward$adjustMovementInput(Vec3 input) {
@@ -39,8 +41,12 @@ abstract class MomentumTravelMixin {
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 worldInput = input.yRot(-yaw);
         double grip = stepforward$grip(player, profile) * (player.isSprinting() ? profile.sprintGrip() : 1.0);
+        double acceleration = player.isSprinting() && player.onGround() && input.z > 0
+            && !player.isInWater() && !player.isInLava() && !player.onClimbable()
+            && KineticGear.isAscendantLeggings(player.getItemBySlot(EquipmentSlot.LEGS))
+            && StepAssist.equipmentPerksEnabled(player) ? SPRINT_ACCELERATION_MULTIPLIER : 1.0;
         var adjusted = stepforward$momentum.adjust(
-            new MomentumState.Vector(worldInput.x, worldInput.z), profile, grip, player.onGround());
+            new MomentumState.Vector(worldInput.x, worldInput.z), profile, grip, player.onGround(), acceleration);
         return new Vec3(adjusted.x(), input.y, adjusted.z()).yRot(yaw);
     }
 

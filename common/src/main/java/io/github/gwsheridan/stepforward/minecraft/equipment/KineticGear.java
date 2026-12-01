@@ -24,6 +24,10 @@ public final class KineticGear {
         return isQuantumBoots(stack) || isAscendantBoots(stack);
     }
 
+    public static boolean isAscendantLeggings(ItemStack stack) {
+        return stack.getItem() instanceof AscendantLeggingsItem;
+    }
+
     public static void suppressBoots(ServerPlayer player) {
         remove(player, Attributes.STEP_HEIGHT, KineticBootsItem.STEP_HEIGHT);
         remove(player, Attributes.STEP_HEIGHT, KineticUpgrade.STEP_HEIGHT.modifierId());

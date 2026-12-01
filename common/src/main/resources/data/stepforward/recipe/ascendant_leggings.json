@@ -1,0 +1,10 @@
+{
+  "type": "stepforward:ascendant_assembly",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "stepforward:ascendant_matrix" },
+    { "item": "minecraft:piston" },
+    { "tag": "stepforward:ascendant_alloys" }
+  ],
+  "result": { "id": "stepforward:ascendant_leggings", "count": 1 }
+}

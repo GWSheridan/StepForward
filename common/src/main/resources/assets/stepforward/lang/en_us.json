@@ -37,6 +37,8 @@
   "item.stepforward.quantum_boots.ascendant_upgrade": "Assemble with an Ascendant Matrix to make Ascendant Boots.",
   "item.stepforward.ascendant_boots": "Ascendant Boots",
   "item.stepforward.ascendant_boots.recovery": "Survive a damaging landing to recover 1 KE per health point lost, up to 4 KE.",
+  "item.stepforward.ascendant_leggings": "Ascendant Leggings",
+  "item.stepforward.ascendant_leggings.acceleration": "Accelerate 25% faster in a grounded sprint with Momentum enabled.",
   "item.stepforward.kinetic_core": "Kinetic Core",
   "item.stepforward.kinetic_core.storage": "Stored energy %s / %s KE",
   "item.stepforward.kinetic_core.controls": "Sneak-use to charge. Use to discharge.",

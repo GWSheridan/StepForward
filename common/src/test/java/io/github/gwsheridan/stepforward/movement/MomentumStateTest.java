@@ -46,4 +46,21 @@ class MomentumStateTest {
             assertTrue(Math.hypot(input.x(), input.z()) <= 1.00000001);
         }
     }
+
+    @Test
+    void sprintAccelerationIncreasesInputRampAndKeepsBrakingAndTarget() {
+        var baseline = new MomentumState();
+        var boosted = new MomentumState();
+        var profile = MomentumProfile.DEFAULT;
+        var forward = new MomentumState.Vector(0, 1);
+        double initial = baseline.adjust(forward, profile, 0.84, true).z();
+        assertEquals(initial * 1.25, boosted.adjust(forward, profile, 0.84, true, 1.25).z(), 0.000001);
+        for (int tick = 0; tick < 100; tick++) {
+            baseline.adjust(forward, profile, 0.84, true);
+            boosted.adjust(forward, profile, 0.84, true, 1.25);
+        }
+        assertEquals(1.0, boosted.adjust(forward, profile, 0.84, true, 1.25).z(), 0.000001);
+        assertEquals(baseline.adjust(MomentumState.Vector.ZERO, profile, 0.84, true).z(),
+            boosted.adjust(MomentumState.Vector.ZERO, profile, 0.84, true, 1.25).z(), 0.000001);
+    }
 }

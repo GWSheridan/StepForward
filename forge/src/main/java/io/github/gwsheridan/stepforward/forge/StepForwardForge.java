@@ -92,6 +92,7 @@ public final class StepForwardForge {
             event.register(Registries.ITEM, StepEquipment.ASSEMBLY, StepEquipment::assemblyItem);
             event.register(Registries.ITEM, StepEquipment.MATRIX, StepEquipment::matrix);
             event.register(Registries.ITEM, StepEquipment.CHESTPLATE, StepEquipment::chestplate);
+            event.register(Registries.ITEM, StepEquipment.ASCENDANT_LEGGINGS, StepEquipment::ascendantLeggings);
             for (var upgrade : KineticUpgrade.values()) {
                 event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
             }
@@ -104,6 +105,7 @@ public final class StepForwardForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.QUANTUM_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_BOOTS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_LEGGINGS));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.PADDED_SOLES));

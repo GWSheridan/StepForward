@@ -6,6 +6,11 @@ public final class MomentumState {
     private boolean grounded;
 
     public Vector adjust(Vector target, MomentumProfile profile, double grip, boolean onGround) {
+        return adjust(target, profile, grip, onGround, 1.0);
+    }
+
+    public Vector adjust(Vector target, MomentumProfile profile, double grip, boolean onGround,
+                         double accelerationMultiplier) {
         if (onGround && !grounded) {
             input = input.scale(profile.landingRetention());
         }
@@ -13,7 +18,7 @@ public final class MomentumState {
         Vector direction = target.unitLimit();
         double directionLength = direction.lengthSquared();
         double inputLength = input.lengthSquared();
-        double follow = directionLength < inputLength ? profile.braking() : profile.acceleration();
+        double follow = directionLength < inputLength ? profile.braking() : profile.acceleration() * accelerationMultiplier;
         if (directionLength > STOP_THRESHOLD_SQUARED && inputLength > STOP_THRESHOLD_SQUARED) {
             double alignment = direction.dot(input) / Math.sqrt(directionLength * inputLength);
             double turnAmount = (1.0 - Math.clamp(alignment, -1.0, 1.0)) * 0.5;
