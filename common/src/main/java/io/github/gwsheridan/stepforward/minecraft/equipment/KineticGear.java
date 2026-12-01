@@ -6,9 +6,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 
 public final class KineticGear {
     private KineticGear() {}
+
+    public static boolean isQuantumBoots(ItemStack stack) {
+        return stack.getItem() instanceof KineticBootsItem boots && boots.getMaterial().is(StepEquipment.QUANTUM_MATERIAL);
+    }
 
     public static void suppressBoots(ServerPlayer player) {
         remove(player, Attributes.STEP_HEIGHT, KineticBootsItem.STEP_HEIGHT);

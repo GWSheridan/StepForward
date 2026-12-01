@@ -29,6 +29,7 @@ public final class AbilityMovement {
         }
         var rule = settings.rule(ability);
         State state = ((StepPlayer) player).stepforward$abilities();
+        boolean aerial = isAirAbility(ability);
         long now = player.server.getTickCount();
         if (now < state.lastRequest + 2 || now < state.readyAt[ability.ordinal()]) {
             return false;
@@ -42,7 +43,7 @@ public final class AbilityMovement {
         if (!hasEquipment(player, rule.requiredItem())) {
             return false;
         }
-        if (state.airborneUse && isAirAbility(ability)) {
+        if (state.airborneUse && aerial) {
             return false;
         }
         double strength = rule.strength();
@@ -71,7 +72,7 @@ public final class AbilityMovement {
         if (!braking && (allowed.lengthSqr() < MINIMUM_IMPULSE || requested.y > 0.0 && allowed.y < requested.y * 0.75)) {
             return false;
         }
-        if (!((StepPlayer) player).stepforward$energy().tryPower(player, rule.energyCost(), braking, rule.durationTicks())) {
+        if (!((StepPlayer) player).stepforward$energy().tryPower(player, rule.energyCost(), braking, rule.durationTicks(), aerial)) {
             return false;
         }
         if (state.bound != null && state.bound.ability == KineticAbility.SPRINT_BOOST) {
@@ -84,7 +85,7 @@ public final class AbilityMovement {
                 player.getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(
                     new AttributeModifier(SPRINT_BOOST, strength, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
-            if (isAirAbility(ability)) {
+            if (aerial) {
                 state.airborneUse = true;
             }
             state.bound = new Active(ability, player.position(), rule.range() * rule.range(), now + rule.durationTicks());

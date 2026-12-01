@@ -2,6 +2,7 @@ package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import io.github.gwsheridan.stepforward.minecraft.equipment.KineticUpgrade;
 import io.github.gwsheridan.stepforward.minecraft.equipment.StepEquipment;
 import io.github.gwsheridan.stepforward.movement.EnergyProfile;
@@ -77,13 +78,21 @@ public final class KineticEnergy {
     }
 
     public boolean tryPower(ServerPlayer player, int cost, boolean emergency, int duration) {
+        return tryPower(player, cost, emergency, duration, false);
+    }
+
+    boolean tryPower(ServerPlayer player, int cost, boolean emergency, int duration, boolean aerial) {
         EnergyProfile profile = policy(player);
         if (!profile.enabled()) {
             return true;
         }
         int discount = 0;
         if (StepServer.technologyEnabled(player, Feature.EQUIPMENT)) {
-            discount = KineticUpgrade.ENERGY_EFFICIENCY.installedStrength(player.getItemBySlot(EquipmentSlot.FEET));
+            var boots = player.getItemBySlot(EquipmentSlot.FEET);
+            discount = KineticUpgrade.ENERGY_EFFICIENCY.installedStrength(boots);
+            if (aerial && KineticGear.isQuantumBoots(boots)) {
+                discount = Math.max(discount, 30);
+            }
             if (player.getItemBySlot(EquipmentSlot.CHEST).is(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE))) {
                 discount = Math.max(discount, 25);
             }

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 7;
+    public static final int PROTOCOL = 8;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}
@@ -88,7 +88,7 @@ public final class StepNetwork {
     public record Policy(WorldMovementSettings value, int abilityMask, Map<ResourceLocation, Float> surfaces)
         implements CustomPacketPayload {
         public static final Type<Policy> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v4"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "movement_policy_v5"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Policy> CODEC = StreamCodec.ofMember(
             Policy::write, Policy::read);
         private static final StreamCodec<FriendlyByteBuf, Map<ResourceLocation, Float>> SURFACES = ByteBufCodecs.map(
@@ -126,6 +126,7 @@ public final class StepNetwork {
             buffer.writeFloat(momentum.swimControl());
             buffer.writeFloat(momentum.climbControl());
             buffer.writeFloat(momentum.landingRetention());
+            buffer.writeVarInt(value.technology().enabledMask());
             buffer.writeVarInt(abilityMask);
             SURFACES.encode(buffer, surfaces);
         }
@@ -140,7 +141,7 @@ public final class StepNetwork {
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(),
                 buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
             return new Policy(new WorldMovementSettings(stepping, momentum, AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
-                TechnologySettings.DISABLED),
+                new TechnologySettings(buffer.readVarInt())),
                 buffer.readVarInt(), SURFACES.decode(buffer));
         }
     }

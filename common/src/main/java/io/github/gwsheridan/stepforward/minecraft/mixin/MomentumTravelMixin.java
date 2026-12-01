@@ -2,9 +2,11 @@ package io.github.gwsheridan.stepforward.minecraft.mixin;
 
 import io.github.gwsheridan.stepforward.minecraft.MomentumSurfaces;
 import io.github.gwsheridan.stepforward.minecraft.StepAssist;
+import io.github.gwsheridan.stepforward.minecraft.equipment.KineticGear;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MomentumState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +53,10 @@ abstract class MomentumTravelMixin {
             return profile.climbControl();
         }
         if (!player.onGround()) {
+            if (!player.isInLava() && StepAssist.equipmentPerksEnabled(player)
+                && KineticGear.isQuantumBoots(player.getItemBySlot(EquipmentSlot.FEET))) {
+                return Math.min(1.0, profile.airControl() * 1.5);
+            }
             return profile.airControl();
         }
         var surface = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement());

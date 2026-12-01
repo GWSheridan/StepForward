@@ -29,8 +29,8 @@ final class KineticBootsItem extends ArmorItem {
             .withModifierAdded(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(FALL_RESISTANCE, 0.75,
                 AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET));
 
-    KineticBootsItem(Holder<ArmorMaterial> material) {
-        super(material, Type.BOOTS, new Properties().durability(Type.BOOTS.getDurability(21)));
+    KineticBootsItem(Holder<ArmorMaterial> material, int durabilityMultiplier) {
+        super(material, Type.BOOTS, new Properties().durability(Type.BOOTS.getDurability(durabilityMultiplier)));
     }
 
     @Override
@@ -41,6 +41,12 @@ final class KineticBootsItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if (getMaterial().is(StepEquipment.QUANTUM_MATERIAL)) {
+            tooltip.add(Component.translatable("item.stepforward.quantum_boots.steering"));
+            tooltip.add(Component.translatable("item.stepforward.quantum_boots.efficiency"));
+        } else {
+            tooltip.add(Component.translatable("item.stepforward.kinetic_boots.quantum_conversion"));
+        }
         ProgressionBootsItem.appendPerkTooltips(stack, tooltip);
         for (KineticUpgrade upgrade : KineticUpgrade.values()) {
             if (upgrade.isInstalled(stack)) {

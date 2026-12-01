@@ -33,6 +33,16 @@ Boots. The conversion keeps wear, names, enchantments, Padded Soles, and the
 Jump Spring. Padded Soles and the default Impact Absorption module work
 together and multiply the fall damage by 0.68 before vanilla rounding.
 
+Craft Kinetic Boots with an echo shard and an ender pearl to make
+**Quantum Boots**. Conversion carries the fitted upgrades, calibrated step
+height, and saved item data forward. The Workbench and Calibration Station
+accept Quantum Boots.
+
+With Momentum enabled, Quantum Boots increase aerial steering grip by 50%,
+up to the normal maximum. With KE enabled, they provide a 30% cost discount
+for Air Dash, Double Jump, and Wall Jump. The strongest applicable discount
+takes precedence. The world's equipment setting controls both Quantum perks.
+
 The Kinetic Workbench installs and removes three modules on Kinetic Boots. By default,
 Step Height adds 0.25 blocks, Impact Absorption reduces fall damage by 20%, and
 Energy Efficiency reduces movement ability KE costs by 20%.

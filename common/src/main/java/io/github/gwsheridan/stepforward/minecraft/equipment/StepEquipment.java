@@ -42,6 +42,8 @@ public final class StepEquipment {
     public static final ResourceLocation BOOTS = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots");
     public static final ResourceLocation KINETIC_BOOTS_CONVERSION =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_boots_conversion");
+    public static final ResourceLocation QUANTUM_BOOTS =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "quantum_boots");
     public static final ResourceLocation CORE = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_core");
     public static final ResourceLocation WORKBENCH = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_workbench");
     public static final ResourceLocation CHARGER = ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic_charger");
@@ -59,6 +61,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_chestplate");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
+    public static final ResourceKey<ArmorMaterial> QUANTUM_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "quantum"));
     public static final ResourceKey<ArmorMaterial> MECHANICAL_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "mechanical"));
     public static final ResourceKey<ArmorMaterial> REINFORCED_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
@@ -105,7 +109,17 @@ public final class StepEquipment {
     }
 
     public static Item boots() {
-        return new KineticBootsItem(materialHolder(MATERIAL));
+        return new KineticBootsItem(materialHolder(MATERIAL), 21);
+    }
+
+    public static ArmorMaterial quantumMaterial() {
+        return new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 2), 15, SoundEvents.ARMOR_EQUIP_IRON,
+            () -> Ingredient.of(Items.AMETHYST_SHARD), List.of(new ArmorMaterial.Layer(QUANTUM_MATERIAL.location())),
+            0.0F, 0.0F);
+    }
+
+    public static Item quantumBoots() {
+        return new KineticBootsItem(materialHolder(QUANTUM_MATERIAL), 28);
     }
 
     private static net.minecraft.core.Holder<ArmorMaterial> materialHolder(ResourceKey<ArmorMaterial> material) {

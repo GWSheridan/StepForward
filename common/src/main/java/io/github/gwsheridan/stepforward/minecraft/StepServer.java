@@ -110,7 +110,7 @@ public final class StepServer {
         var settings = configuredSettings(player.server);
         send.accept(player, new StepNetwork.Policy(
             new WorldMovementSettings(policy(player), settings.momentum(), AbilitySettings.DISABLED, EnergyProfile.DEFAULT,
-                TechnologySettings.DISABLED),
+                settings.technology()),
             settings.abilities().mask(AbilityMovement.isSharedWorld(player)),
             settings.momentum().enabled() ? surfaces(player.server) : Map.of()));
         ((StepPlayer) player).stepforward$hud().publish(player, true);

@@ -1,6 +1,7 @@
 package io.github.gwsheridan.stepforward.minecraft;
 
 import io.github.gwsheridan.stepforward.config.WorldMovementSettings;
+import io.github.gwsheridan.stepforward.config.TechnologySettings.Feature;
 import io.github.gwsheridan.stepforward.movement.MomentumProfile;
 import io.github.gwsheridan.stepforward.movement.MovementMode;
 import io.github.gwsheridan.stepforward.movement.StepPolicy;
@@ -48,6 +49,12 @@ public final class StepAssist {
         return player instanceof ServerPlayer serverPlayer
             ? StepServer.configuredSettings(serverPlayer.server).momentum()
             : player.isLocalPlayer() ? clientSettings.momentum() : MomentumProfile.DEFAULT;
+    }
+
+    public static boolean equipmentPerksEnabled(Player player) {
+        return player instanceof ServerPlayer
+            ? StepServer.technologyEnabled(player, Feature.EQUIPMENT)
+            : player.isLocalPlayer() && clientSettings.technology().enabled(Feature.EQUIPMENT);
     }
 
     public static StepPolicy activePolicy(Player player) {
