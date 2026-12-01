@@ -67,6 +67,8 @@ public final class StepEquipment {
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_leggings");
     public static final ResourceLocation ASCENDANT_HELMET =
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "ascendant_helmet");
+    public static final ResourceLocation GRAPPLING_MODULE =
+        ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "grappling_module");
     public static final ResourceKey<ArmorMaterial> MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
         ResourceLocation.fromNamespaceAndPath(StepNetwork.MOD_ID, "kinetic"));
     public static final ResourceKey<ArmorMaterial> QUANTUM_MATERIAL = ResourceKey.create(Registries.ARMOR_MATERIAL,
@@ -234,5 +236,9 @@ public final class StepEquipment {
 
     public static Item ascendantHelmet() {
         return new AscendantHelmetItem(materialHolder(ASCENDANT_HELMET_MATERIAL));
+    }
+
+    public static Item grapplingModule() {
+        return new GrapplingModuleItem(new Item.Properties().stacksTo(1));
     }
 }

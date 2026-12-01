@@ -181,3 +181,24 @@ perks, and enough KE above the emergency reserve to cover the cost. A cost
 of zero makes the assist free in KE-enabled worlds. An invalid edit rejects
 the reload and keeps the active settings. Preset changes preserve the file
 and apply the new preset's energy and equipment rules.
+
+### Grappling Module
+
+Edit the `grapple.*` rules in `serverconfig/stepforward-abilities.properties`
+and run `/stepforward reload`. The module must be held in either hand, and
+the world's movement abilities and equipment perks must be enabled.
+
+| Setting | Default |
+| --- | --- |
+| `grapple.enabled` | `true` |
+| `grapple.multiplayer` | `true` |
+| `grapple.range` | 12 blocks |
+| `grapple.strength` | 0.95 |
+| `grapple.duration` | 12 ticks |
+| `grapple.cooldown` | 50 ticks |
+| `grapple.energy-cost` | 8 KE before equipment discounts |
+| `grapple.required-item` | Empty, with no extra item required |
+
+The server spends KE above the emergency reserve after finding a valid
+anchor and a clear pull. The anchor must be a visible sturdy block face
+within range. Sneaking or releasing the held module ends the pull.

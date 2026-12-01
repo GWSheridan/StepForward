@@ -89,6 +89,7 @@ public final class StepForwardNeoForge {
             event.register(Registries.ITEM, StepEquipment.CHESTPLATE, StepEquipment::chestplate);
             event.register(Registries.ITEM, StepEquipment.ASCENDANT_LEGGINGS, StepEquipment::ascendantLeggings);
             event.register(Registries.ITEM, StepEquipment.ASCENDANT_HELMET, StepEquipment::ascendantHelmet);
+            event.register(Registries.ITEM, StepEquipment.GRAPPLING_MODULE, StepEquipment::grapplingModule);
             for (var upgrade : KineticUpgrade.values()) {
                 event.register(Registries.ITEM, upgrade.itemId(), upgrade::createModule);
             }
@@ -103,6 +104,7 @@ public final class StepForwardNeoForge {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.CHESTPLATE));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_LEGGINGS));
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.ASCENDANT_HELMET));
+                event.accept(BuiltInRegistries.ITEM.get(StepEquipment.GRAPPLING_MODULE));
             }
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
                 event.accept(BuiltInRegistries.ITEM.get(StepEquipment.PADDED_SOLES));

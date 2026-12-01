@@ -51,6 +51,7 @@ public final class AbilityMovement {
         boolean solidGround = ground && !water && !player.onClimbable();
         Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
         Vec3 known = player.getKnownMovement();
+        GrapplePull grapple = ability == KineticAbility.GRAPPLE ? GrapplePull.find(player, rule.range(), rule.strength()) : null;
         Vec3 requested = switch (ability) {
             case KINETIC_DASH -> solidGround ? forward.scale(strength) : null;
             case SPRINT_BOOST -> solidGround && player.isSprinting() ? forward.scale(strength) : null;
@@ -63,12 +64,13 @@ public final class AbilityMovement {
             case AQUA_BOOST -> water && !player.isInLava() ? player.getLookAngle().scale(strength) : null;
             case EMERGENCY_BRAKING -> known.lengthSqr() > MINIMUM_IMPULSE
                 ? known.scale(1.0 - Math.min(1.0, strength)) : null;
+            case GRAPPLE -> grapple == null ? null : grappleImpulse(player, grapple, rule.range());
         };
         if (requested == null) {
             return false;
         }
         boolean braking = ability == KineticAbility.EMERGENCY_BRAKING;
-        Vec3 allowed = braking ? requested : clearImpulse(player, requested, rule.range());
+        Vec3 allowed = braking || grapple != null ? requested : clearImpulse(player, requested, rule.range());
         if (!braking && (allowed.lengthSqr() < MINIMUM_IMPULSE || requested.y > 0.0 && allowed.y < requested.y * 0.75)) {
             return false;
         }
@@ -88,7 +90,7 @@ public final class AbilityMovement {
             if (aerial) {
                 state.airborneUse = true;
             }
-            state.bound = new Active(ability, player.position(), rule.range() * rule.range(), now + rule.durationTicks());
+            state.bound = new Active(ability, player.position(), rule.range(), now + rule.durationTicks(), grapple);
         }
         impulse(player, allowed);
         state.readyAt[ability.ordinal()] = now + rule.cooldownTicks();
@@ -118,7 +120,7 @@ public final class AbilityMovement {
             return;
         }
         var settings = StepServer.configuredSettings(player.server).abilities();
-        boolean outOfRange = active.start.distanceToSqr(player.position()) >= active.rangeSquared;
+        boolean outOfRange = active.start.distanceToSqr(player.position()) >= active.range * active.range;
         boolean sprintEnded = active.ability == KineticAbility.SPRINT_BOOST && !player.isSprinting();
         if (player.server.getTickCount() >= active.expiresAt || outOfRange || sprintEnded
             || !canMove(player) || !settings.allows(active.ability, isSharedWorld(player))) {
@@ -129,7 +131,24 @@ public final class AbilityMovement {
             }
             player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SPRINT_BOOST);
             state.bound = null;
+        } else if (active.grapple != null) {
+            Vec3 pull = grappleImpulse(player, active.grapple, active.range);
+            if (pull == null) {
+                state.bound = null;
+            } else {
+                impulse(player, pull);
+            }
         }
+    }
+
+    private static Vec3 grappleImpulse(ServerPlayer player, GrapplePull grapple, double range) {
+        Vec3 requested = grapple.requested(player);
+        if (requested == null) {
+            return null;
+        }
+        Vec3 clear = clearImpulse(player, requested, range);
+        return clear.lengthSqr() >= MINIMUM_IMPULSE && clear.dot(requested) >= requested.lengthSqr() * 0.75
+            ? clear : null;
     }
 
     private static boolean canMove(ServerPlayer player) {
@@ -195,5 +214,5 @@ public final class AbilityMovement {
         }
     }
 
-    private record Active(KineticAbility ability, Vec3 start, double rangeSquared, long expiresAt) {}
+    private record Active(KineticAbility ability, Vec3 start, double range, long expiresAt, GrapplePull grapple) {}
 }

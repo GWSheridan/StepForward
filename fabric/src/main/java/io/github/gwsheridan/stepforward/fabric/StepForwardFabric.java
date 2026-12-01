@@ -89,6 +89,7 @@ public final class StepForwardFabric implements ModInitializer {
         var chestplate = Registry.register(BuiltInRegistries.ITEM, StepEquipment.CHESTPLATE, StepEquipment.chestplate());
         var ascendantLeggings = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASCENDANT_LEGGINGS, StepEquipment.ascendantLeggings());
         var ascendantHelmet = Registry.register(BuiltInRegistries.ITEM, StepEquipment.ASCENDANT_HELMET, StepEquipment.ascendantHelmet());
+        var grapplingModule = Registry.register(BuiltInRegistries.ITEM, StepEquipment.GRAPPLING_MODULE, StepEquipment.grapplingModule());
         for (var upgrade : KineticUpgrade.values()) {
             Registry.register(BuiltInRegistries.ITEM, upgrade.itemId(), upgrade.createModule());
         }
@@ -101,6 +102,7 @@ public final class StepForwardFabric implements ModInitializer {
             entries.accept(chestplate);
             entries.accept(ascendantLeggings);
             entries.accept(ascendantHelmet);
+            entries.accept(grapplingModule);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(workbench);

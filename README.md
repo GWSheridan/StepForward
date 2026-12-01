@@ -89,6 +89,13 @@ falls. A powered landing that deals no damage costs zero KE. Use
 `/stepforward landing` to see the world's rules.
 Operators can [tune powered landings](docs/modpack-support.md#powered-ascendant-landings).
 
+Assemble a **Grappling Module** from an Ascendant Matrix, a chain, and a
+tripwire hook. In worlds with movement abilities and equipment perks enabled,
+aim at a solid block and use the module to pull toward it. Sneak to release
+the pull. You can also bind **Grapple** in Controls and use it while holding
+the module. By default, an anchor can be up to 12 blocks away and a successful
+pull costs 8 KE before equipment discounts in KE-enabled worlds.
+
 The optional Kinetic HUD displays your KE balance and capacity, movement mode,
 and active ability cooldowns. Press **F7** in a world to turn it on, choose a
 corner and scale, or switch on Reduced HUD Motion for immediate gauge updates.

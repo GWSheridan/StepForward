@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StepNetwork {
     public static final String MOD_ID = "stepforward";
-    public static final int PROTOCOL = 8;
+    public static final int PROTOCOL = 9;
     private static final int ABILITY_COUNT = KineticAbility.values().length;
 
     private StepNetwork() {}

@@ -1,0 +1,10 @@
+{
+  "type": "stepforward:ascendant_assembly",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "stepforward:ascendant_matrix" },
+    { "item": "minecraft:chain" },
+    { "item": "minecraft:tripwire_hook" }
+  ],
+  "result": { "id": "stepforward:grappling_module", "count": 1 }
+}

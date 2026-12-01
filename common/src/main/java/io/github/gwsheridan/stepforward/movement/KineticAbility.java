@@ -11,7 +11,8 @@ public enum KineticAbility {
     AIR_DASH(36, 0.78F, 3.5F, 8),
     WALL_JUMP(35, 0.55F, 3.0F, 12),
     AQUA_BOOST(30, 0.65F, 3.5F, 8),
-    EMERGENCY_BRAKING(20, 0.80F, 1.0F, 3);
+    EMERGENCY_BRAKING(20, 0.80F, 1.0F, 3),
+    GRAPPLE(50, 0.95F, 12.0F, 12);
 
     private final int cooldown;
     private final float strength;
@@ -42,7 +43,12 @@ public enum KineticAbility {
     }
 
     public Rule defaults() {
-        return new Rule(true, true, cooldown, strength, range, duration, "", this == EMERGENCY_BRAKING ? 3 : 6);
+        int energyCost = switch (this) {
+            case EMERGENCY_BRAKING -> 3;
+            case GRAPPLE -> 8;
+            default -> 6;
+        };
+        return new Rule(true, true, cooldown, strength, range, duration, "", energyCost);
     }
 
     public record Rule(boolean enabled, boolean multiplayer, int cooldownTicks, float strength,
